@@ -18,7 +18,7 @@
 - [x] Define backend domain modules.
 - [x] Define AI Router and provider adapter boundary.
 - [x] Define synchronous and asynchronous request flows.
-- [ ] Confirm backend framework and implementation package layout.
+- [x] Confirm backend framework and implementation package layout (NestJS modular backend).
 - [ ] Confirm database migration and background-job strategy.
 - [ ] Record architecture decisions and trade-offs.
 
@@ -28,14 +28,14 @@
 - [x] Define baseline requirements for uploads, logs and AI/media flows.
 - [ ] Select authentication/OTP approach.
 - [ ] Define data retention, export and deletion requirements.
-- [ ] Define environment and secret-management approach.
+- [x] Define environment-based configuration and server-side secret handling; production secret manager selection remains open.
 - [ ] Complete threat-model review.
 
 ### 4. Engineering quality
-- [ ] Define linting, formatting and test strategy.
-- [ ] Add CI checks for formatting, static analysis and tests.
+- [x] Define linting, formatting and test strategy (ESLint, Prettier and Jest).
+- [x] Add CI checks for static analysis, unit tests, Prisma validation/generation and build; workflow execution still requires verification.
 - [ ] Define structured logging and correlation IDs.
-- [ ] Define health/readiness checks.
+- [x] Add baseline liveness health endpoint; database readiness remains to be implemented.
 - [ ] Establish dependency and vulnerability scanning.
 
 ## Acceptance criteria
@@ -57,4 +57,4 @@ Phase 1 is complete only when:
 4. Scaffold Flutter app structure and theme tokens.
 5. Add automated checks and verify both projects from a clean environment.
 
-No production provider credentials, paid generation calls or payment processing are required to complete this phase.
+No production provider credentials, paid generation calls or payment processing are required to complete this phase. Environment validation now rejects invalid ports, wildcard CORS, malformed database/cache URLs and partial Termii configuration. Automated tests have been added; passing status must be confirmed by CI before marking them verified.
