@@ -7,7 +7,10 @@ export class DatabaseService
   implements OnModuleInit, OnModuleDestroy
 {
   async onModuleInit(): Promise<void> {
-    await this.$connect();
+    // Keep non-database routes (such as health) bootable before infrastructure is provisioned.
+    if (process.env.DATABASE_URL) {
+      await this.$connect();
+    }
   }
 
   async onModuleDestroy(): Promise<void> {
