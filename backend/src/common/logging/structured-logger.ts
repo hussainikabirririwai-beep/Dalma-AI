@@ -81,27 +81,33 @@ export class StructuredLogger implements LoggerService {
     process.stdout.write(output);
   }
 
-  log(_message: unknown): void {
+  log(message: unknown): void {
+    void message;
     this.write('info', 'application.event');
   }
 
-  error(_message: unknown): void {
+  error(message: unknown): void {
+    void message;
     this.write('error', 'application.event');
   }
 
-  warn(_message: unknown): void {
+  warn(message: unknown): void {
+    void message;
     this.write('warn', 'application.event');
   }
 
-  debug(_message: unknown): void {
+  debug(message: unknown): void {
+    void message;
     this.write('debug', 'application.event');
   }
 
-  verbose(_message: unknown): void {
+  verbose(message: unknown): void {
+    void message;
     this.write('verbose', 'application.event');
   }
 
-  fatal(_message: unknown): void {
+  fatal(message: unknown): void {
+    void message;
     this.write('fatal', 'application.event');
   }
 }
