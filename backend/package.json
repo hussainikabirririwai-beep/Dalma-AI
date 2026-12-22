@@ -18,7 +18,11 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:cov": "jest --coverage"
+    "test:cov": "jest --coverage",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",
@@ -30,7 +34,8 @@
     "class-validator": "^0.14.1",
     "helmet": "^8.0.0",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "@prisma/client": "6.19.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
@@ -51,7 +56,8 @@
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.7.3",
     "@typescript-eslint/parser": "^8.20.0",
-    "@typescript-eslint/eslint-plugin": "^8.20.0"
+    "@typescript-eslint/eslint-plugin": "^8.20.0",
+    "prisma": "6.19.0"
   },
   "jest": {
     "moduleFileExtensions": [
