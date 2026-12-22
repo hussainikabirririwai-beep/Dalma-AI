@@ -12,7 +12,7 @@ NestJS + TypeScript API foundation for DALMA.
 
 1. Copy `.env.example` to `.env`.
 2. Review the port, API prefix and CORS origins.
-3. Install dependencies with `npm install`.
+3. Install the exact reviewed dependency graph with `npm ci`.
 4. Start the development server with `npm run start:dev`.
 
 ## Health endpoints
@@ -26,7 +26,7 @@ The readiness endpoint does not expose database URLs, credentials, exception mes
 
 The initial PostgreSQL schema is in `prisma/schema.prisma`. The global `DatabaseModule` exposes `DatabaseService` (Prisma Client). The backend can start before a database URL is configured so non-database routes remain available; database-backed operations must not be enabled until a valid `DATABASE_URL` is supplied and connectivity is verified.
 
-See [Database Foundation](docs/DATABASE_FOUNDATION.md) for the schema and reviewed migration workflow.
+See [Database Access Boundary](../docs/DATABASE_ACCESS_BOUNDARY.md) and [Migration Baseline](../docs/MIGRATION_BASELINE.md) for the schema access model and safe migration workflow.
 
 ## Security foundation
 
