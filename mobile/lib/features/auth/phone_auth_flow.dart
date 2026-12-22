@@ -3,18 +3,37 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+import '../../core/theme/theme_controller.dart';
+
 const _apiBaseUrl = String.fromEnvironment(
   'DALMA_API_BASE_URL',
   defaultValue: 'http://10.0.2.2:3000/api/v1',
 );
 
 class AuthLandingPage extends StatelessWidget {
-  const AuthLandingPage({super.key});
+  const AuthLandingPage({required this.themeController, super.key});
+
+  final ThemeController themeController;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
+      appBar: AppBar(
+        actions: [
+          PopupMenuButton<ThemeMode>(
+            tooltip: 'Choose appearance',
+            initialValue: themeController.themeMode,
+            onSelected: themeController.setThemeMode,
+            itemBuilder: (context) => const [
+              PopupMenuItem(value: ThemeMode.system, child: Text('System theme')),
+              PopupMenuItem(value: ThemeMode.light, child: Text('Light mode')),
+              PopupMenuItem(value: ThemeMode.dark, child: Text('Dark mode')),
+            ],
+            icon: const Icon(Icons.palette_outlined),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
