@@ -10,8 +10,8 @@
 - [x] Add project overview and core delivery rule.
 - [x] Record the master product blueprint.
 - [x] Record architecture and security baselines.
-- [ ] Add standard ignore/editor configuration.
-- [ ] Add contribution and development workflow guidance.
+- [x] Add standard ignore/editor configuration.
+- [x] Add contribution and development workflow guidance.
 
 ### 2. Architecture
 - [x] Define Flutter client and backend boundary.
@@ -33,10 +33,10 @@
 
 ### 4. Engineering quality
 - [x] Define linting, formatting and test strategy (ESLint, Prettier and Jest).
-- [x] Add CI checks for static analysis, unit tests, Prisma validation/generation and build; workflow execution still requires verification.
+- [x] Add CI checks for static analysis, unit tests, Prisma validation/generation and build; backend CI passed on the corrected auth commit.
 - [x] Add server-generated request correlation IDs via the `x-request-id` response header; structured JSON logging remains pending.
 - [x] Add liveness and PostgreSQL readiness endpoints with safe failure responses.
-- [ ] Establish dependency and vulnerability scanning.
+- [ ] Establish dependency and vulnerability scanning; initial CI install reported 7 dependency vulnerabilities (3 moderate, 4 high), requiring triage.
 
 ## Acceptance criteria
 
