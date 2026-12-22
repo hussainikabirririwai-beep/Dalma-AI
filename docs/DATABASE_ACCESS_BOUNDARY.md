@@ -23,7 +23,7 @@ This is deliberate deny-by-default behavior, not a missing implementation. Do no
 After migrations `20261222172529_revoke_public_client_access_core_tables` and `20261222172813_create_otp_request_throttle`:
 
 - `anon`: no SELECT, INSERT, UPDATE or DELETE privileges on all six core tables.
-- `authenticated`: no SELECT, INSERT, UPDATE or DELETE privileges on the five core tables.
+- `authenticated`: no SELECT, INSERT, UPDATE or DELETE privileges on all six core tables.
 - `postgres`: existing server/database owner access remains.
 - `service_role`: existing privileges remain; its key is privileged and must never enter Flutter, public builds, logs or source control.
 
