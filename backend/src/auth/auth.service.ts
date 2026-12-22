@@ -20,16 +20,19 @@ export class AuthService {
   async requestOtp(phoneNumber: string): Promise<{ accepted: boolean }> {
     this.assertConfigured();
 
-    const cooldownSeconds = 60;
-    const recent = await this.database.otpChallenge.findFirst({
-      where: {
-        phoneNumber,
-        createdAt: { gte: new Date(Date.now() - cooldownSeconds * 1000) },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+    const reservation = await this.database.$queryRaw<
+      Array<{ phoneNumber: string }>
+    >`
+      INSERT INTO public."OtpRequestThrottle" ("phoneNumber", "lastRequestedAt")
+      VALUES (${phoneNumber}, NOW())
+      ON CONFLICT ("phoneNumber") DO UPDATE
+      SET "lastRequestedAt" = NOW()
+      WHERE public."OtpRequestThrottle"."lastRequestedAt"
+        <= NOW() - INTERVAL '60 seconds'
+      RETURNING "phoneNumber"
+    `;
 
-    if (recent) {
+    if (reservation.length === 0) {
       throw new HttpException(
         {
           code: 'OTP_RESEND_COOLDOWN',
