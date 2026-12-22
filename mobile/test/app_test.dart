@@ -17,6 +17,7 @@ void main() {
     await tester.pumpWidget(DalmaApp(themeController: themeController));
 
     expect(find.text('DALMA'), findsOneWidget);
+    expect(find.bySemanticsLabel('DALMA logo'), findsOneWidget);
     expect(find.text('Create account'), findsOneWidget);
     expect(find.text('Log in'), findsOneWidget);
     expect(find.text('Secure phone verification'), findsOneWidget);
