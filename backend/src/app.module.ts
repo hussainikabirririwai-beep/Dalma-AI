@@ -1,12 +1,13 @@
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module';
 import { validateEnvironment } from './config/env.validation';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { StructuredLogger } from './common/logging/structured-logger';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
     HealthModule,
   ],
   providers: [
+    StructuredLogger,
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
