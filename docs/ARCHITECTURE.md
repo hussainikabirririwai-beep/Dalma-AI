@@ -9,9 +9,11 @@ Flutter App (Android / iOS)
         v
 DALMA Backend API
   |       |        |         |
-  |       |        |         +--> File / Object Storage
-  |       |        +------------> PostgreSQL
-  |       +---------------------> Redis / Background Jobs
+  |       |        |         +--> Private File / Object Storage
+  |       |        +------------> PostgreSQL (system of record)
+  |       +---------------------> Supabase Queues (pgmq, durable messages)
+  |                                  |
+  |                                  +--> Worker / Edge Function consumer
   |
   +--> Authentication & Authorization
   |
@@ -26,7 +28,7 @@ DALMA Backend API
           +--> Provider Adapter N
 ```
 
-The diagram is logical, not a final deployment topology. Services may begin in a modular backend and be separated only when scale, reliability or team boundaries justify it.
+The diagram is logical, not a final deployment topology. Services may begin in a modular backend and be separated only when scale, reliability or team boundaries justify it. The initial durable queue decision is Supabase Queues (pgmq); Redis is not a Phase 1 dependency.
 
 ## 2. Client responsibilities
 
@@ -99,11 +101,12 @@ Never return API keys, private provider headers, internal stack traces or sensit
 ### Asynchronous media operation
 1. Client submits a media request with an idempotency key.
 2. Backend validates access, quota and request.
-3. Backend creates a durable job record and reserves the required credits.
-4. Worker dispatches the request through AI Router and provider adapter.
-5. Provider callback or polling updates the job state.
-6. Backend validates/stores output and finalizes usage/credits.
-7. Client reads job status and receives an authorized output link when ready.
+3. Backend creates a durable job record and reserves the required credits in PostgreSQL.
+4. Backend enqueues only the job ID, operation type and message schema version in Supabase Queues (pgmq).
+5. A trusted worker consumes the message with a visibility timeout and dispatches through the AI Router/provider adapter.
+6. The worker records provider task IDs and transitions job state; long-running provider work is polled or completed by callback rather than holding a queue message open indefinitely.
+7. Backend validates/stores output and finalizes usage/credits; the message is acknowledged only after the durable state transition succeeds.
+8. Client reads job status and receives an authorized output link when ready.
 
 Suggested job states: `queued`, `processing`, `succeeded`, `failed`, `cancelled`. State transitions must be validated and auditable.
 
@@ -135,7 +138,7 @@ Use stable IDs, ownership checks, timestamps and explicit lifecycle states. Exac
 
 - Backend framework and module structure.
 - PostgreSQL hosting and migration tool.
-- Redis/job queue implementation.
+- Supabase Queues (pgmq) is the initial durable queue; worker runtime, scheduling and dead-letter/archive policy require a technical spike.
 - Object storage provider and private-access strategy.
 - Authentication and SMS/OTP provider.
 - AI provider choices by capability and region.
