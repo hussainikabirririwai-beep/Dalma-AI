@@ -21,10 +21,10 @@ DALMA is a cross-platform AI product for Android and iOS, built with Flutter and
 | Area | Initial direction |
 |---|---|
 | Mobile client | Flutter (Android and iOS) |
-| Backend API | TypeScript / Node.js service |
+| Backend API | NestJS / TypeScript on Node.js |
 | AI integration | Server-side provider adapters behind an AI Router |
-| Primary database | PostgreSQL |
-| Cache / jobs | Redis and background workers where required |
+| Primary database | Supabase-hosted PostgreSQL |
+| Durable jobs | Supabase Queues (`pgmq`) initially; Redis only if a measured need emerges |
 | File storage | Private object storage with signed access |
 | Delivery | CI checks first; deployment environments added after the foundation is verified |
 
@@ -50,7 +50,7 @@ The specific framework, hosting provider and AI providers are intentionally adap
 
 ## Current status
 
-**Phase 1 — Foundation, Architecture & Security: in progress.**
+**Phase 1 — Foundation, Architecture & Security: in progress.** Backend and Flutter CI are active; Supabase database access is locked down by default, OTP resend throttling is atomic, and a reproducible npm lockfile is committed. Vercel repository linking, live Termii verification, Prisma migration-history reconciliation and final security/privacy gates remain open.
 
 This repository currently contains the project foundation and planning documents. Runtime features will be added after the architecture and security baseline are established and verified.
 
