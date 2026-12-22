@@ -42,14 +42,14 @@
 
 ### 4. Engineering quality
 - [x] Define linting, formatting and test strategy (ESLint, Prettier and Jest).
-- [x] Add CI checks for static analysis, unit tests, Prisma validation/generation and build; a complete backend CI run passed on commit 88a0d9fb. Later OTP/configuration changes are still being revalidated.
+- [x] Add CI checks for static analysis, unit tests, Prisma validation/generation and build; backend CI passed on commit b397354a after OTP hardening, provider contract tests, structured logging and the Prisma security remediation. The high/critical audit gate was added immediately afterward and is awaiting its next CI run.
 - [x] Add server-generated request correlation IDs via the x-request-id response header.
 - [x] Add newline-delimited structured JSON logging with safe request metadata and sensitive-value redaction; the latest logger change is awaiting CI confirmation.
 - [x] Add liveness and PostgreSQL readiness endpoints with safe failure responses.
 - [x] Configure scheduled dependency update monitoring with Dependabot.
-- [ ] Complete dependency vulnerability triage and add an enforced audit gate. CI reports seven total dependency advisories (three moderate, four high); a production-only advisory report has been added and is being evaluated.
-- [ ] Verify complete Flutter CI. Flutter static analysis, landing-screen widget test and platform scaffolding generation passed; Android debug build is still running.
-- [ ] Add a reproducible lockfile and review dependency update PRs. Major-update proposals are not merged; class-validator and Jest update PRs have passing CI but still require dependency compatibility review.
+- [x] Triage dependency advisories and add a high/critical npm audit gate. Prisma was updated to 6.19.3 with reviewed transitive overrides for deepmerge-ts 8.0.2 and effect 3.22.1. CI now reports zero production advisories and zero high/critical advisories overall; three moderate findings remain in the Nest CLI development toolchain.
+- [ ] Verify complete Flutter CI for the latest logo revision. Static analysis and landing-screen widget tests pass with the new DALMA mark; Android debug build passed for the previous UI revision and is running again for the latest revision.
+- [ ] Add a reproducible lockfile and review dependency update PRs. Major-update proposals remain unmerged pending compatibility review; no dependency PR is auto-merged by this work.
 
 ## Acceptance criteria
 
