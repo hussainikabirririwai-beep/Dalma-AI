@@ -27,7 +27,7 @@
 |---|---|---|
 | OTP brute force, enumeration or resend abuse | Account takeover, SMS cost abuse | Expiry, attempt limits, cooldown, per-phone/IP/device throttles, generic responses and abuse monitoring. API rate limiting foundation exists; provider credentials and end-to-end OTP verification remain unconfigured. |
 | Cross-user object access (IDOR) | Exposure or modification of another user's data | Backend ownership checks on every resource operation; automated cross-account negative tests before feature release. |
-| Direct public database access | Bulk disclosure or tampering | RLS enabled on the five initial public application tables; no client-facing policies are defined. Keep database access behind NestJS until ownership-aware policies are tested. |
+| Direct public database access | Bulk disclosure or tampering | RLS is enabled on all six application tables, and `anon`/`authenticated` privileges are revoked; no client-facing policies are defined. Keep database access behind NestJS until ownership-aware policies are tested. |
 | Leaked database/provider secret | Data breach, provider spend or account compromise | Server-only secrets, least privilege, protected environment variables, log redaction and rotation. No production DB URI has been copied to GitHub or Vercel. |
 | Malicious uploads or prompt injection | Code execution, data exfiltration or unsafe provider actions | File size/type validation, isolated processing, malware/content checks, SSRF controls and treating prompts/uploads/provider outputs as untrusted. Detailed upload pipeline remains future work. |
 | AI/media cost abuse | Unexpected spend and service exhaustion | Server-side quotas, per-user rate limits, provider budgets, idempotency and auditable usage ledger. Not yet implemented end-to-end. |
@@ -45,7 +45,7 @@
 - Database privilege checks confirm `anon` and `authenticated` have no SELECT/INSERT/UPDATE/DELETE privileges on those tables. No client-facing RLS policies are intentionally defined until the DALMA identity-to-database ownership model is reviewed.
 - GitHub Actions runs backend schema validation, type checking, linting, unit tests and build; CI also enforces zero high/critical and zero production npm advisories. Three moderate advisories remain in the development-only Nest CLI toolchain.
 - Dependabot is configured for backend npm, Flutter pub and GitHub Actions dependencies.
-- Flutter CI now runs analysis, widget tests and an Android debug build; final run results are tracked in the Phase 1 plan.
+- Flutter CI run 51121721383 passed analysis, widget tests, native platform scaffolding and an Android debug build.
 
 ## 5. Required tests before Phase 1 can be closed
 
