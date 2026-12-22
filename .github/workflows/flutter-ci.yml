@@ -17,8 +17,8 @@ permissions:
   contents: read
 
 jobs:
-  analyze:
-    name: Analyze DALMA Flutter app
+  validate:
+    name: Validate DALMA Flutter app
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -37,4 +37,12 @@ jobs:
         run: flutter pub get
 
       - name: Static analysis
-        run: flutter analyze
+        # Current stable Flutter reports the legacy Material library as informationally deprecated.
+        # Keep deprecation output visible while failing on warnings and errors.
+        run: flutter analyze --no-fatal-infos
+
+      - name: Widget tests
+        run: flutter test
+
+      - name: Android debug build
+        run: flutter build apk --debug
