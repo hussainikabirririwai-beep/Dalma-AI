@@ -30,7 +30,9 @@
 - [x] Define authorization and resource-ownership requirements.
 - [x] Define baseline requirements for uploads, logs and AI/media flows.
 - [x] Add an initial engineering threat model in docs/THREAT_MODEL.md; independent security review remains required.
-- [ ] Select authentication/OTP approach.
+- [x] Select Termii as the phone OTP provider and document its API contract in docs/OTP_PROVIDER_INTEGRATION.md.
+- [x] Add per-IP throttling to OTP request and verification endpoints, phone resend cooldown and validated provider TTL/attempt/channel configuration.
+- [ ] Configure Termii credentials securely and verify real delivery, correct/incorrect/expired/replayed codes in a non-production environment.
 - [ ] Define data retention, export and deletion requirements.
 - [x] Define environment-based configuration and server-side secret handling; production secret manager selection remains open.
 - [ ] Complete professional threat-model review and implement required negative authorization tests.
@@ -39,13 +41,14 @@
 
 ### 4. Engineering quality
 - [x] Define linting, formatting and test strategy (ESLint, Prettier and Jest).
-- [x] Add CI checks for static analysis, unit tests, Prisma validation/generation and build; latest verified backend CI on main passed.
-- [x] Add server-generated request correlation IDs via the x-request-id response header; structured JSON logging remains pending.
+- [x] Add CI checks for static analysis, unit tests, Prisma validation/generation and build; a complete backend CI run passed on commit 88a0d9fb. Later OTP/configuration changes are still being revalidated.
+- [x] Add server-generated request correlation IDs via the x-request-id response header.
+- [x] Add newline-delimited structured JSON logging with safe request metadata and sensitive-value redaction; the latest logger change is awaiting CI confirmation.
 - [x] Add liveness and PostgreSQL readiness endpoints with safe failure responses.
 - [x] Configure scheduled dependency update monitoring with Dependabot.
-- [ ] Complete dependency vulnerability triage and add an enforced audit gate; initial CI install reported 7 dependency vulnerabilities (3 moderate, 4 high).
-- [ ] Verify complete Flutter CI. Flutter static analysis and the new DALMA landing-screen widget test have passed; Android debug build is being re-run after adding ephemeral native platform scaffolding to CI.
-- [ ] Add a reproducible lockfile and review dependency update PRs. Major-update proposals (NestJS 12, TypeScript 7, Prisma 7 and ESLint 10) currently fail compatibility checks and have not been merged.
+- [ ] Complete dependency vulnerability triage and add an enforced audit gate. CI reports seven total dependency advisories (three moderate, four high); a production-only advisory report has been added and is being evaluated.
+- [ ] Verify complete Flutter CI. Flutter static analysis, landing-screen widget test and platform scaffolding generation passed; Android debug build is still running.
+- [ ] Add a reproducible lockfile and review dependency update PRs. Major-update proposals are not merged; class-validator and Jest update PRs have passing CI but still require dependency compatibility review.
 
 ## Acceptance criteria
 
@@ -60,10 +63,11 @@ Phase 1 is complete only when:
 
 ## Next implementation sequence
 
-1. Finish and verify Flutter Android debug build and preserve native platform scaffolding in the repository.
-2. Complete dependency vulnerability triage, add a reproducible lockfile and review safe updates.
-3. Complete structured request-aware logging and the threat-model review.
-4. Finalize OTP/authentication and privacy lifecycle decisions.
-5. Link the Vercel backend project after the GitHub Login Connection prerequisite is resolved; validate the NestJS runtime adapter before any deployment.
+1. Complete and verify the Flutter Android debug build.
+2. Complete backend CI for the newest OTP, configuration and structured-logging changes.
+3. Review production dependency advisories and establish a reproducible lockfile without unreviewed major upgrades.
+4. Complete the threat-model review, authorization negative tests and privacy lifecycle decisions.
+5. Configure and live-test Termii in a non-production environment.
+6. Link the Vercel backend project after the GitHub Login Connection prerequisite is resolved; validate the NestJS runtime adapter before any deployment.
 
-The DALMA Supabase project is provisioned and its initial schema is applied. The RLS migration is committed under backend/prisma/migrations/ and applied to all five core public tables. The database reports RLS enabled on each of those tables and currently reports no client-facing policies for them. This is intentional: Supabase anon/authenticated clients must not access these tables directly until ownership-aware policies are designed and tested. The NestJS backend remains the intended trusted data-access boundary; database credentials and any service-role secret must remain server-side and must never be placed in Flutter or committed to GitHub. Internal Supabase schemas (including Vault and migration metadata) are managed separately; the application-table RLS audit above covers the exposed public schema. The database password/connection URI has not been placed in GitHub or deployment settings. No production provider credentials, paid generation calls or payment processing are required to complete this phase. Environment validation rejects invalid ports, wildcard CORS, malformed database/cache URLs and partial Termii configuration. The initial threat model records trust boundaries, abuse scenarios and required controls, but it is not an independent security assessment. Backend CI on main passed on the RLS baseline. Flutter analysis and its landing-page widget test passed; Android debug build failed only because the repository had no native platform directories, so the workflow now generates platform scaffolding before building. Final status of that new run remains pending. Dependabot has opened major dependency proposals that failed CI; these have not been merged, and future npm/pub major updates are now deferred for planned compatibility review.
+The DALMA Supabase project is provisioned and its initial schema is applied. The RLS migration is committed under backend/prisma/migrations/ and applied to all five core public tables. The database reports RLS enabled on each of those tables and currently reports no client-facing policies for them. This is intentional: Supabase anon/authenticated clients must not access these tables directly until ownership-aware policies are designed and tested. The NestJS backend remains the intended trusted data-access boundary; database credentials and any service-role secret must remain server-side and must never be placed in Flutter or committed to GitHub. Internal Supabase schemas (including Vault and migration metadata) are managed separately; the application-table RLS audit above covers the exposed public schema. The database password/connection URI has not been placed in GitHub or deployment settings. No production provider credentials, paid generation calls or payment processing are required to complete this phase. Environment validation rejects invalid ports, wildcard CORS, malformed database/cache URLs, partial Termii configuration and unsupported OTP settings. The initial threat model records trust boundaries, abuse scenarios and required controls, but it is not an independent security assessment. Backend CI on the current main branch previously passed; subsequent code changes are being verified in fresh CI runs. Flutter analysis, widget tests and generated platform scaffolding passed, while the Android debug build remains pending. Dependabot major-version proposals have not been merged.
