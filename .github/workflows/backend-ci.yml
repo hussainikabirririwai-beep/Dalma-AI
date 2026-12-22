@@ -54,6 +54,9 @@ jobs:
       - name: Enforce high and critical dependency audit gate
         run: npm audit --audit-level=high
 
+      - name: Audit production dependencies
+        run: npm audit --omit=dev
+
       - name: Validate Prisma schema
         run: npm run db:validate
 
