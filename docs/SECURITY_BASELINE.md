@@ -7,6 +7,7 @@ This document defines minimum requirements for design and implementation. It is 
 - Use established authentication libraries and providers; do not design custom cryptography.
 - Verify phone numbers using a server-controlled OTP flow if phone login is enabled.
 - Enforce OTP expiry, attempt limits, resend cooldowns and abuse controls.
+- DALMA's current Termii integration applies per-IP request and verification throttles, a phone-number resend cooldown, provider-side PIN attempt limits and bounded expiry settings. Live provider verification remains a release prerequisite.
 - Store passwords only with a modern password-hashing function if passwords are supported.
 - Support session revocation and logout from individual devices.
 - Consider passkeys or multi-factor authentication for stronger account protection.
