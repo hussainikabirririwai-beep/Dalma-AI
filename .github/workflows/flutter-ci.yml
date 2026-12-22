@@ -3,7 +3,7 @@ name: Flutter CI
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, "automation/**"]
     paths:
       - "mobile/**"
       - ".github/workflows/flutter-ci.yml"
@@ -41,16 +41,19 @@ jobs:
         run: flutter pub get
 
       - name: Static analysis
-        # Current stable Flutter reports the legacy Material library as informationally deprecated.
-        # Keep deprecation output visible while failing on warnings and errors.
+        # Keep informational deprecation notices visible while failing on warnings and errors.
         run: flutter analyze --no-fatal-infos
 
       - name: Widget tests
         run: flutter test
 
-      - name: Generate native platform scaffolding
-        # The repository currently contains Flutter app source but no committed platform folders.
-        run: flutter create --platforms=android,ios --project-name=dalma .
+      - name: Generate native platform scaffolding when missing
+        run: |
+          if [ ! -d android ] || [ ! -d ios ]; then
+            flutter create --platforms=android,ios --project-name=dalma .
+          else
+            echo "Using committed Android and iOS platform folders."
+          fi
 
       - name: Android debug build
         run: |
