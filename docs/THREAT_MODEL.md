@@ -40,6 +40,7 @@
 
 - NestJS backend has request validation/configuration foundations, rate-limiting foundation, Helmet and safe health/readiness behavior.
 - Server-generated request IDs are returned in the `x-request-id` header.
+- Structured logger tests verify that arbitrary message/error text, unapproved metadata, reserved-field overrides and phone-number path segments are not emitted.
 - Supabase RLS is enabled on `User`, `Account`, `Project`, `Character`, `OtpChallenge` and `OtpRequestThrottle`.
 - Direct table privileges for `anon` and `authenticated` have been revoked on all six core tables, and default privileges for future tables/sequences/functions created by `postgres` in `public` have been tightened.
 - Database privilege checks confirm `anon` and `authenticated` have no SELECT/INSERT/UPDATE/DELETE privileges on those tables. No client-facing RLS policies are intentionally defined until the DALMA identity-to-database ownership model is reviewed.
