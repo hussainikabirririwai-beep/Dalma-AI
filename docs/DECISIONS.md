@@ -28,7 +28,7 @@ Use this file to record decisions that affect architecture, security, cost or lo
 **Status:** Accepted  
 **Decision:** Use PostgreSQL as the primary relational database, hosted by the DALMA Supabase project for the initial implementation.  
 **Reason:** DALMA needs transactional integrity for identity, projects, asynchronous jobs and credit ledger entries.  
-**Consequences:** Prisma migrations are the schema source of truth. Production backups, restore tests, connection pooling and operational ownership must be confirmed before launch.
+**Consequences:** Prisma schema and versioned migration files are the application schema source of truth. The hosted Supabase project was initially provisioned through the Supabase migration runner, not Prisma's `_prisma_migrations` table. Do not run `prisma migrate deploy` against that project until a safe Prisma baseline/reconciliation procedure is implemented and verified. Production backups, restore tests, connection pooling and operational ownership must be confirmed before launch.
 
 ## D-005 — Durable background jobs
 
@@ -58,3 +58,24 @@ Use this file to record decisions that affect architecture, security, cost or lo
 - OTP/authentication provider and fallback/recovery process.
 - AI provider shortlist by capability, quality, region, latency and cost.
 - Production secrets management, backup retention and monitoring stack.
+
+## D-008 — NestJS-only access to application tables
+
+**Status:** Accepted  
+**Decision:** Flutter clients call NestJS APIs; they do not access the DALMA application tables directly through Supabase Data API. RLS remains enabled, and `anon`/`authenticated` privileges are revoked on all six current application tables.  
+**Reason:** DALMA's initial identity and authorization model is implemented in NestJS, not Supabase Auth JWT claims. Creating generic Supabase policies before identity mapping would risk cross-account access.  
+**Consequences:** Any future direct Supabase client access requires a separately reviewed identity mapping, least-privilege grants, ownership-aware policies and negative cross-account tests. Keep `service_role` and database credentials server-side.
+
+## D-009 — Atomic OTP resend cooldown
+
+**Status:** Accepted  
+**Decision:** Use a PostgreSQL upsert reservation keyed by phone number to enforce the 60-second OTP resend cooldown across concurrent API instances.  
+**Reason:** A read-then-send check alone can race when two API instances receive requests simultaneously.  
+**Consequences:** The throttle table is private to the backend and requires scheduled cleanup of stale phone-number records. Live Termii delivery remains blocked on non-production credentials.
+
+## D-010 — Data lifecycle policy
+
+**Status:** Draft  
+**Decision:** Use the engineering proposal in `docs/DATA_LIFECYCLE_POLICY.md` as the starting point for retention, export and deletion workflows.  
+**Reason:** DALMA stores identity data, user content, generated media and potentially sensitive voice/reference material.  
+**Consequences:** Proposed retention periods and legal wording require product-owner approval and privacy counsel review before public launch.
