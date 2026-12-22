@@ -1,4 +1,4 @@
-name: Bootstrap Flutter Native Platforms
+name: Publish Flutter Native Platform Scaffold Branch
 
 on:
   push:
@@ -13,11 +13,10 @@ concurrency:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   bootstrap:
-    name: Generate and propose Android/iOS scaffolding
+    name: Generate Android/iOS scaffolding branch
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -55,41 +54,5 @@ jobs:
           git commit -m "build: add Flutter Android and iOS platform scaffolding"
           git push --force origin "HEAD:refs/heads/${branch}"
           echo "changed=true" >> "${GITHUB_OUTPUT}"
+          echo "Flutter platform scaffold branch: ${branch}" >> "${GITHUB_STEP_SUMMARY}"
 
-      - name: Open scaffolding pull request
-        if: steps.branch.outputs.changed == 'true'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const head = `${context.repo.owner}:${{ steps.branch.outputs.name }}`;
-            const body = [
-              '## Summary',
-              '- Adds generated Flutter Android and iOS platform folders.',
-              '- Flutter CI validates the generated platform folders, including the Android debug build.',
-              '- Analysis, widget tests and the Android debug build run on this pull request.',
-              '',
-              'No production deployment or secrets are involved.'
-            ].join('\n');
-            const existing = await github.rest.pulls.list({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: 'open',
-              head
-            });
-            if (existing.data.length > 0) {
-              await github.rest.pulls.update({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                pull_number: existing.data[0].number,
-                body
-              });
-            } else {
-              await github.rest.pulls.create({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                title: 'build: add Flutter Android and iOS platform scaffolding',
-                head: '${{ steps.branch.outputs.name }}',
-                base: 'main',
-                body
-              });
-            }
