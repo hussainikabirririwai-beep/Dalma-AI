@@ -27,6 +27,6 @@ The three remaining moderate findings are in the Nest CLI development toolchain 
 
 ## Remaining dependency work
 
-- Commit and maintain a reproducible npm lockfile.
+- Maintain the committed `backend/package-lock.json`; Backend CI now uses `npm ci` (PR #14, CI run `51124759786`).
 - Review the three moderate development-toolchain advisories and upgrade or override safely when compatible.
 - Review Dependabot pull requests individually; passing CI does not by itself authorize an unreviewed major upgrade.
