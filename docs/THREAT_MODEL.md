@@ -40,8 +40,8 @@
 
 - NestJS backend has request validation/configuration foundations, rate-limiting foundation, Helmet and safe health/readiness behavior.
 - Server-generated request IDs are returned in the `x-request-id` header.
-- Supabase RLS is enabled on `User`, `Account`, `Project`, `Character` and `OtpChallenge`.
-- Direct table privileges for `anon` and `authenticated` have been revoked on all five core tables, and default privileges for future tables/sequences/functions created by `postgres` in `public` have been tightened.
+- Supabase RLS is enabled on `User`, `Account`, `Project`, `Character`, `OtpChallenge` and `OtpRequestThrottle`.
+- Direct table privileges for `anon` and `authenticated` have been revoked on all six core tables, and default privileges for future tables/sequences/functions created by `postgres` in `public` have been tightened.
 - Database privilege checks confirm `anon` and `authenticated` have no SELECT/INSERT/UPDATE/DELETE privileges on those tables. No client-facing RLS policies are intentionally defined until the DALMA identity-to-database ownership model is reviewed.
 - GitHub Actions runs backend schema validation, type checking, linting, unit tests and build; CI also enforces zero high/critical and zero production npm advisories. Three moderate advisories remain in the development-only Nest CLI toolchain.
 - Dependabot is configured for backend npm, Flutter pub and GitHub Actions dependencies.
