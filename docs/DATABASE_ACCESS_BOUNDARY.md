@@ -20,7 +20,7 @@ This is deliberate deny-by-default behavior, not a missing implementation. Do no
 
 ## Verified database permissions
 
-After migrations `20261222172529_revoke_public_client_access_core_tables` and `20261222172813_create_otp_request_throttle`:
+After migrations `20261222172529_revoke_public_client_access_core_tables` , `20261222172813_create_otp_request_throttle` and `20261222173242_align_otp_throttle_timestamp_precision`:
 
 - `anon`: no SELECT, INSERT, UPDATE or DELETE privileges on all six core tables.
 - `authenticated`: no SELECT, INSERT, UPDATE or DELETE privileges on all six core tables.
