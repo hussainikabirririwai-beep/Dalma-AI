@@ -2,6 +2,16 @@ import { Injectable, LoggerService } from '@nestjs/common';
 
 type LogLevel = 'log' | 'error' | 'warn' | 'debug' | 'verbose' | 'fatal' | 'info';
 
+const HTTP_METHODS = new Set([
+  'GET',
+  'POST',
+  'PUT',
+  'PATCH',
+  'DELETE',
+  'OPTIONS',
+  'HEAD',
+]);
+
 @Injectable()
 export class StructuredLogger implements LoggerService {
   write(
@@ -9,12 +19,57 @@ export class StructuredLogger implements LoggerService {
     message: string,
     metadata: Record<string, unknown> = {},
   ): void {
+    const safeMetadata: Record<string, string | number> = {};
+    const requestId = metadata.requestId;
+    const method = metadata.method;
+    const path = metadata.path;
+    const statusCode = metadata.statusCode;
+    const durationMs = metadata.durationMs;
+
+    if (
+      typeof requestId === 'string' &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        requestId,
+      )
+    ) {
+      safeMetadata.requestId = requestId;
+    }
+    if (typeof method === 'string' && HTTP_METHODS.has(method)) {
+      safeMetadata.method = method;
+    }
+    if (
+      typeof path === 'string' &&
+      path.startsWith('/') &&
+      !path.includes('?') &&
+      path.length <= 200
+    ) {
+      safeMetadata.path = path
+        .replace(/\/[0-9a-f-]{16,}/gi, '/:id')
+        .replace(/\/\d+(?=\/|$)/g, '/:id');
+    }
+    if (
+      typeof statusCode === 'number' &&
+      Number.isInteger(statusCode) &&
+      statusCode >= 100 &&
+      statusCode <= 599
+    ) {
+      safeMetadata.statusCode = statusCode;
+    }
+    if (
+      typeof durationMs === 'number' &&
+      Number.isFinite(durationMs) &&
+      durationMs >= 0 &&
+      durationMs <= 600_000
+    ) {
+      safeMetadata.durationMs = durationMs;
+    }
+
     const record = {
+      ...safeMetadata,
       timestamp: new Date().toISOString(),
       level: level === 'log' ? 'info' : level,
       service: 'dalma-api',
-      message,
-      ...metadata,
+      message: message === 'http.request.completed' ? message : 'application.event',
     };
 
     const output = `${JSON.stringify(record)}\n`;
@@ -25,33 +80,27 @@ export class StructuredLogger implements LoggerService {
     process.stdout.write(output);
   }
 
-  log(message: unknown): void {
-    this.write('info', this.safeMessage(message));
+  log(_message: unknown): void {
+    this.write('info', 'application.event');
   }
 
-  error(message: unknown): void {
-    this.write('error', this.safeMessage(message));
+  error(_message: unknown): void {
+    this.write('error', 'application.event');
   }
 
-  warn(message: unknown): void {
-    this.write('warn', this.safeMessage(message));
+  warn(_message: unknown): void {
+    this.write('warn', 'application.event');
   }
 
-  debug(message: unknown): void {
-    this.write('debug', this.safeMessage(message));
+  debug(_message: unknown): void {
+    this.write('debug', 'application.event');
   }
 
-  verbose(message: unknown): void {
-    this.write('verbose', this.safeMessage(message));
+  verbose(_message: unknown): void {
+    this.write('verbose', 'application.event');
   }
 
-  fatal(message: unknown): void {
-    this.write('fatal', this.safeMessage(message));
-  }
-
-  private safeMessage(message: unknown): string {
-    if (message instanceof Error) return message.name;
-    if (typeof message === 'string') return message;
-    return 'Application event';
+  fatal(_message: unknown): void {
+    this.write('fatal', 'application.event');
   }
 }
