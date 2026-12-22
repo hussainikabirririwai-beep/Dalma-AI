@@ -28,7 +28,7 @@ Use this file to record decisions that affect architecture, security, cost or lo
 **Status:** Accepted  
 **Decision:** Use PostgreSQL as the primary relational database, hosted by the DALMA Supabase project for the initial implementation.  
 **Reason:** DALMA needs transactional integrity for identity, projects, asynchronous jobs and credit ledger entries.  
-**Consequences:** Prisma schema and versioned migration files are the application schema source of truth. The hosted Supabase project was initially provisioned through the Supabase migration runner, not Prisma's `_prisma_migrations` table. Do not run `prisma migrate deploy` against that project until a safe Prisma baseline/reconciliation procedure is implemented and verified. Production backups, restore tests, connection pooling and operational ownership must be confirmed before launch.
+**Consequences:** Prisma schema and versioned migration files are the application schema source of truth. The hosted Supabase project was initially provisioned through the Supabase migration runner, not Prisma's `_prisma_migrations` table. Do not run `prisma migrate deploy` against that project until the safe baseline/reconciliation procedure in `docs/MIGRATION_BASELINE.md` is completed and verified. Production backups, restore tests, connection pooling and operational ownership must be confirmed before launch.
 
 ## D-005 — Durable background jobs
 
