@@ -34,8 +34,8 @@
 ### 4. Engineering quality
 - [x] Define linting, formatting and test strategy (ESLint, Prettier and Jest).
 - [x] Add CI checks for static analysis, unit tests, Prisma validation/generation and build; workflow execution still requires verification.
-- [ ] Define structured logging and correlation IDs.
-- [x] Add baseline liveness health endpoint; database readiness remains to be implemented.
+- [x] Add server-generated request correlation IDs via the `x-request-id` response header; structured JSON logging remains pending.
+- [x] Add liveness and PostgreSQL readiness endpoints with safe failure responses.
 - [ ] Establish dependency and vulnerability scanning.
 
 ## Acceptance criteria
@@ -57,4 +57,4 @@ Phase 1 is complete only when:
 4. Scaffold Flutter app structure and theme tokens.
 5. Add automated checks and verify both projects from a clean environment.
 
-No production provider credentials, paid generation calls or payment processing are required to complete this phase. Environment validation now rejects invalid ports, wildcard CORS, malformed database/cache URLs and partial Termii configuration. Automated tests have been added; passing status must be confirmed by CI before marking them verified.
+No production provider credentials, paid generation calls or payment processing are required to complete this phase. Environment validation now rejects invalid ports, wildcard CORS, malformed database/cache URLs and partial Termii configuration. Automated tests cover environment validation, health/readiness and request-ID middleware; passing status must be confirmed by CI before marking them verified.
