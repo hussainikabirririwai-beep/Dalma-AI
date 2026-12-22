@@ -12,6 +12,7 @@
 - [x] Record architecture and security baselines.
 - [x] Add standard ignore/editor configuration.
 - [x] Add contribution and development workflow guidance.
+- [x] Add Dependabot schedules for backend npm packages, Flutter pub packages and GitHub Actions.
 
 ### 2. Architecture
 - [x] Define Flutter client and backend boundary.
@@ -21,6 +22,7 @@
 - [x] Confirm backend framework and implementation package layout (NestJS modular backend).
 - [x] Provision the DALMA Supabase PostgreSQL project in Mumbai and apply the initial core schema; background-job strategy remains open.
 - [x] Record the initial PostgreSQL/Supabase decision and migration baseline; remaining architecture trade-offs are tracked in decisions.
+- [ ] Link the Vercel backend project; blocked because Vercel requires a GitHub Login Connection before it can link this repository. No deployment has been created.
 
 ### 3. Security and privacy
 - [x] Define secret-handling rules.
@@ -35,10 +37,12 @@
 
 ### 4. Engineering quality
 - [x] Define linting, formatting and test strategy (ESLint, Prettier and Jest).
-- [x] Add CI checks for static analysis, unit tests, Prisma validation/generation and build; backend CI passed on the corrected auth commit.
+- [x] Add CI checks for static analysis, unit tests, Prisma validation/generation and build; latest backend CI run passed.
 - [x] Add server-generated request correlation IDs via the x-request-id response header; structured JSON logging remains pending.
 - [x] Add liveness and PostgreSQL readiness endpoints with safe failure responses.
-- [ ] Establish dependency and vulnerability scanning; initial CI install reported 7 dependency vulnerabilities (3 moderate, 4 high), requiring triage.
+- [x] Configure scheduled dependency update monitoring with Dependabot.
+- [ ] Complete dependency vulnerability triage and add an enforced audit gate; initial CI install reported 7 dependency vulnerabilities (3 moderate, 4 high).
+- [ ] Verify Flutter static analysis in GitHub Actions; the first full Flutter CI run is currently in progress.
 
 ## Acceptance criteria
 
@@ -53,10 +57,10 @@ Phase 1 is complete only when:
 
 ## Next implementation sequence
 
-1. Confirm and record the backend framework and tooling.
-2. Add repository hygiene and CI configuration.
-3. Scaffold backend modules and configuration validation.
-4. Scaffold Flutter app structure and theme tokens.
-5. Add automated checks and verify both projects from a clean environment.
+1. Complete dependency vulnerability triage and enforce an appropriate audit gate.
+2. Verify Flutter CI and fix any analysis/build issues it identifies.
+3. Complete structured request-aware logging and the threat-model review.
+4. Finalize OTP/authentication and privacy lifecycle decisions.
+5. Link the Vercel backend project after the GitHub Login Connection prerequisite is resolved; validate the NestJS runtime adapter before any deployment.
 
-The DALMA Supabase project is provisioned and its initial schema is applied. The RLS migration is committed under backend/prisma/migrations/ and applied to all five core public tables. The database reports RLS enabled on each of those tables and currently reports no client-facing policies for them. This is intentional: Supabase anon/authenticated clients must not access these tables directly until ownership-aware policies are designed and tested. The NestJS backend remains the intended trusted data-access boundary; database credentials and any service-role secret must remain server-side and must never be placed in Flutter or committed to GitHub. Internal Supabase schemas (including Vault and migration metadata) are managed separately; the application-table RLS audit above covers the exposed public schema. The database password/connection URI has not been placed in GitHub or deployment settings. No production provider credentials, paid generation calls or payment processing are required to complete this phase. Environment validation rejects invalid ports, wildcard CORS, malformed database/cache URLs and partial Termii configuration. Automated tests cover environment validation, health/readiness and request-ID middleware; passing status must be confirmed by CI before marking them verified.
+The DALMA Supabase project is provisioned and its initial schema is applied. The RLS migration is committed under backend/prisma/migrations/ and applied to all five core public tables. The database reports RLS enabled on each of those tables and currently reports no client-facing policies for them. This is intentional: Supabase anon/authenticated clients must not access these tables directly until ownership-aware policies are designed and tested. The NestJS backend remains the intended trusted data-access boundary; database credentials and any service-role secret must remain server-side and must never be placed in Flutter or committed to GitHub. Internal Supabase schemas (including Vault and migration metadata) are managed separately; the application-table RLS audit above covers the exposed public schema. The database password/connection URI has not been placed in GitHub or deployment settings. No production provider credentials, paid generation calls or payment processing are required to complete this phase. Environment validation rejects invalid ports, wildcard CORS, malformed database/cache URLs and partial Termii configuration. Backend CI passed on the RLS migration commit. Flutter CI and Dependabot dependency update checks were triggered after the repository automation changes; their final outcomes must be checked before marking them verified.
