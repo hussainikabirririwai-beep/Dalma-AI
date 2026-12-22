@@ -28,7 +28,8 @@ The backend uses the account-specific Base URL from the Termii dashboard. The ba
 
 - The request endpoint is limited to three requests per minute per source IP.
 - The verification endpoint is limited to five attempts per minute per source IP.
-- A phone-number resend cooldown is enforced in the database.
+- A 60-second per-phone resend cooldown is reserved with a PostgreSQL atomic upsert in `OtpRequestThrottle`, so concurrent API instances cannot both pass the cooldown check.
+- The throttle table is RLS-enabled and inaccessible to `anon`/`authenticated` roles; scheduled cleanup of stale phone-number throttle rows remains a pre-production task.
 - Termii enforces the configured PIN attempt count and expiry.
 - Provider keys remain server-side and are never sent to the Flutter application.
 - Provider errors are translated to safe API errors; raw provider responses and credentials are not logged.
