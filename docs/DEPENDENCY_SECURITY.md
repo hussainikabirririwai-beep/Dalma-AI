@@ -12,7 +12,7 @@ Applied changes in `backend/package.json`:
 - Override `deepmerge-ts` to `8.0.2` to address the recursive merge stack-exhaustion advisory.
 - Override `effect` to `3.22.1` to address the template-literal regular-expression advisory and retain the earlier AsyncLocalStorage fix.
 
-The backend CI run on commit `56b57c98` verified Prisma schema validation, Prisma Client generation, TypeScript type-checking, ESLint, unit tests, the high/critical audit gate and the backend build. Its npm audit reports:
+Backend CI run `51123663692` verified Prisma schema validation, Prisma Client generation, TypeScript type-checking, ESLint, unit tests, the high/critical audit gate and the backend build. Its npm audit reports:
 - All dependencies: zero high/critical; three moderate.
 - Production-only dependencies: zero advisories.
 
@@ -21,7 +21,7 @@ The three remaining moderate findings are in the Nest CLI development toolchain 
 ## CI policy
 
 - Backend CI reports complete and production-only audit inventories.
-- Backend CI fails when any high or critical npm advisory is present. This gate passed on commit `56b57c98`.
+- Backend CI fails when any high or critical npm advisory is present. This gate passed on Backend CI run `51123663692`.
 - Major framework/ORM upgrades are not applied automatically; compatibility must be demonstrated by schema validation, client generation, type-check, tests and build.
 - The Prisma transitive overrides are intentional and must be re-reviewed when Prisma is upgraded. Remove them only after the corresponding upstream dependency pins are patched and a clean audit is verified.
 
