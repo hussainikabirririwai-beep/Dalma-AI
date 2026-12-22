@@ -41,7 +41,8 @@
 - NestJS backend has request validation/configuration foundations, rate-limiting foundation, Helmet and safe health/readiness behavior.
 - Server-generated request IDs are returned in the `x-request-id` header.
 - Supabase RLS is enabled on `User`, `Account`, `Project`, `Character` and `OtpChallenge`.
-- Those tables intentionally have no client-facing RLS policies yet; direct anon/authenticated access must remain unavailable.
+- Direct table privileges for `anon` and `authenticated` have been revoked on all five core tables, and default privileges for future tables/sequences/functions created by `postgres` in `public` have been tightened.
+- Database privilege checks confirm `anon` and `authenticated` have no SELECT/INSERT/UPDATE/DELETE privileges on those tables. No client-facing RLS policies are intentionally defined until the DALMA identity-to-database ownership model is reviewed.
 - GitHub Actions runs backend schema validation, type checking, linting, unit tests and build.
 - Dependabot is configured for backend npm, Flutter pub and GitHub Actions dependencies.
 - Flutter CI now runs analysis, widget tests and an Android debug build; final run results are tracked in the Phase 1 plan.
@@ -50,7 +51,7 @@
 
 - OTP expiry, replay, wrong-code attempt limit, resend cooldown and enumeration resistance.
 - Authenticated user A cannot read, update or delete user B's resources.
-- Anonymous and authenticated Supabase client roles cannot read or mutate core tables.
+- Anonymous and authenticated Supabase client roles cannot read or mutate core tables; verify both explicit table privileges and RLS behavior after every access-control migration.
 - Server-only service credentials are absent from Flutter assets, Git history and client logs.
 - Upload validation rejects oversized, mismatched and malicious inputs.
 - AI request quotas, provider timeouts, retries and idempotency prevent duplicate charges.
