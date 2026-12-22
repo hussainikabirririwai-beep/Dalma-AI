@@ -9,10 +9,10 @@ import { TermiiOtpProvider } from './termii-otp.provider';
 
 describe('AuthService', () => {
   const database = {
+    $queryRaw: jest.fn(),
     otpChallenge: {
       findFirst: jest.fn(),
       create: jest.fn(),
-      $queryRaw: jest.fn(),
       updateMany: jest.fn(),
     },
   };
