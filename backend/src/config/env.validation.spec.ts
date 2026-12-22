@@ -4,6 +4,9 @@ describe('validateEnvironment', () => {
   it('applies safe development defaults', () => {
     expect(validateEnvironment({}).PORT).toBe(3000);
     expect(validateEnvironment({}).NODE_ENV).toBe('development');
+    expect(validateEnvironment({}).TERMII_OTP_TTL_MINUTES).toBe(5);
+    expect(validateEnvironment({}).TERMII_OTP_ATTEMPTS).toBe(3);
+    expect(validateEnvironment({}).TERMII_CHANNEL).toBe('generic');
   });
 
   it('rejects wildcard CORS origins', () => {
@@ -43,5 +46,23 @@ describe('validateEnvironment', () => {
     expect(() =>
       validateEnvironment({ DATABASE_URL: 'mysql://localhost/dalma' }),
     ).toThrow('DATABASE_URL must use the postgres or postgresql protocol');
+  });
+
+  it('rejects an OTP TTL outside Termii supported limits', () => {
+    expect(() =>
+      validateEnvironment({ TERMII_OTP_TTL_MINUTES: '61' }),
+    ).toThrow('TERMII_OTP_TTL_MINUTES must be an integer between 1 and 60');
+  });
+
+  it('rejects invalid OTP attempt limits', () => {
+    expect(() => validateEnvironment({ TERMII_OTP_ATTEMPTS: '0' })).toThrow(
+      'TERMII_OTP_ATTEMPTS must be an integer between 1 and 10',
+    );
+  });
+
+  it('rejects unsupported Termii channels', () => {
+    expect(() => validateEnvironment({ TERMII_CHANNEL: 'whatsapp' })).toThrow(
+      'TERMII_CHANNEL must be generic or dnd',
+    );
   });
 });
