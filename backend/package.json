@@ -35,7 +35,7 @@
     "helmet": "^8.0.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
-    "@prisma/client": "6.19.0"
+    "@prisma/client": "6.19.3"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
@@ -57,7 +57,7 @@
     "typescript": "^5.7.3",
     "@typescript-eslint/parser": "^8.20.0",
     "@typescript-eslint/eslint-plugin": "^8.20.0",
-    "prisma": "6.19.0"
+    "prisma": "6.19.3"
   },
   "jest": {
     "moduleFileExtensions": [
@@ -75,5 +75,9 @@
     ],
     "coverageDirectory": "coverage",
     "testEnvironment": "node"
+  },
+  "overrides": {
+    "deepmerge-ts": "8.0.2",
+    "effect": "3.22.1"
   }
 }
