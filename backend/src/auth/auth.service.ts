@@ -1,7 +1,8 @@
 import {
+  HttpException,
+  HttpStatus,
   Injectable,
   ServiceUnavailableException,
-  TooManyRequestsException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -29,10 +30,13 @@ export class AuthService {
     });
 
     if (recent) {
-      throw new TooManyRequestsException({
-        code: 'OTP_RESEND_COOLDOWN',
-        message: 'Please wait before requesting another code.',
-      });
+      throw new HttpException(
+        {
+          code: 'OTP_RESEND_COOLDOWN',
+          message: 'Please wait before requesting another code.',
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
 
     const ttl = Number(this.config.get('TERMII_OTP_TTL_MINUTES') ?? 5);
