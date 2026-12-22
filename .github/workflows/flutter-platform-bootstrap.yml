@@ -70,7 +70,7 @@ jobs:
               body: [
                 '## Summary',
                 '- Adds generated Flutter Android and iOS platform folders.',
-                '- Android debug build passed in the bootstrap workflow.',
+                '- Flutter CI will validate the generated platform folders, including the Android debug build.',
                 '- Flutter CI will run analysis, widget tests and another Android debug build on this pull request.',
                 '',
                 'No production deployment or secrets are involved.'
