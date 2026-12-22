@@ -32,10 +32,10 @@ Use this file to record decisions that affect architecture, security, cost or lo
 
 ## D-005 — Durable background jobs
 
-**Status:** Open  
-**Decision:** Use Redis-backed queues or an equivalent durable job system for long-running media operations.  
-**Reason:** Video and other long-running operations must survive client disconnects and worker restarts.  
-**Consequences:** Select and test job lifecycle, retry policy, idempotency and dead-letter handling before implementing asynchronous media generation.
+**Status:** Accepted  
+**Decision:** Use Supabase Queues (Postgres-native `pgmq`) as DALMA's initial durable message queue. Keep the `MediaJob`/domain job record in PostgreSQL as the authoritative business state; queue messages carry only a job ID, operation type and schema version. Use logged/basic queues for durable work, not unlogged queues.  
+**Reason:** DALMA already uses Supabase PostgreSQL. A Postgres-native queue avoids adding a separate Redis service and its operational cost during the initial build, while providing durable messages, visibility timeouts and message archival.  
+**Consequences:** Consumers must use bounded retries, visibility-timeout extension where needed, idempotent provider submissions, explicit acknowledgement only after safe state transitions, and a dead-letter/archive policy. The queue is not yet provisioned; worker runtime and scheduling will be validated before asynchronous media generation. Redis may be added later only for a demonstrated caching or coordination need.
 
 ## D-006 — Supabase Row Level Security baseline
 
