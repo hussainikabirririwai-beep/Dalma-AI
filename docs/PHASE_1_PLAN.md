@@ -32,6 +32,7 @@
 - [x] Add an initial engineering threat model in docs/THREAT_MODEL.md; independent security review remains required.
 - [x] Select Termii as the phone OTP provider and document its API contract in docs/OTP_PROVIDER_INTEGRATION.md.
 - [x] Add per-IP throttling to OTP request and verification endpoints, phone resend cooldown and validated provider TTL/attempt/channel configuration.
+- [x] Add mocked contract tests for Termii send and verify endpoints using the provider's published API shape.
 - [ ] Configure Termii credentials securely and verify real delivery, correct/incorrect/expired/replayed codes in a non-production environment.
 - [ ] Define data retention, export and deletion requirements.
 - [x] Define environment-based configuration and server-side secret handling; production secret manager selection remains open.
