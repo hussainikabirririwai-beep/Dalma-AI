@@ -8,10 +8,11 @@ The hosted Supabase project was provisioned through the Supabase migration runne
 - `20261222163702 enable_rls_on_core_tables`
 - `20261222172529 revoke_public_client_access_core_tables`
 - `20261222172813 create_otp_request_throttle`
+- `20261222173242 align_otp_throttle_timestamp_precision`
 
 The hosted database has `supabase_migrations.schema_migrations`, but a read-only catalog check confirmed that `public._prisma_migrations` does not exist.
 
-The repository also contains Prisma migration files under `backend/prisma/migrations`. The initial Prisma migration includes the `OtpChallenge` table, so a later duplicate `add_otp_challenge` migration was removed to prevent a fresh migration sequence from creating that table twice.
+The repository also contains Prisma migration files under `backend/prisma/migrations`. The throttle timestamp precision was explicitly aligned to `timestamp(3)` and verified against the Prisma `DateTime` model. The initial Prisma migration includes the `OtpChallenge` table, so a later duplicate `add_otp_challenge` migration was removed to prevent a fresh migration sequence from creating that table twice.
 
 ## Important safety rule
 
