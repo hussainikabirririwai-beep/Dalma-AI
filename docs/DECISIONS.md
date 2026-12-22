@@ -9,10 +9,10 @@ Use this file to record decisions that affect architecture, security, cost or lo
 **Reason:** A shared cross-platform client supports consistent product behavior and reduces duplicated mobile implementation.  
 **Consequences:** Platform-specific integrations must be isolated behind Flutter plugins or platform channels and tested on both platforms.
 
-## D-002 — Modular backend before microservices
+## D-002 — Modular NestJS backend before microservices
 
-**Status:** Proposed  
-**Decision:** Start with a modular backend with clear domain boundaries. Do not begin with a distributed microservice system.  
+**Status:** Accepted  
+**Decision:** Start with a NestJS modular monolith with clear domain boundaries. Do not begin with a distributed microservice system.  
 **Reason:** The early product benefits from simpler deployment, transactions and local development.  
 **Consequences:** Module boundaries and interfaces must remain explicit so high-load components can be separated later if justified.
 
@@ -25,24 +25,36 @@ Use this file to record decisions that affect architecture, security, cost or lo
 
 ## D-004 — PostgreSQL as the system of record
 
-**Status:** Proposed  
-**Decision:** Use PostgreSQL as the primary relational database.  
+**Status:** Accepted  
+**Decision:** Use PostgreSQL as the primary relational database, hosted by the DALMA Supabase project for the initial implementation.  
 **Reason:** DALMA needs transactional integrity for identity, projects, asynchronous jobs and credit ledger entries.  
-**Consequences:** Select hosting, migration and backup tooling during Phase 1.
+**Consequences:** Prisma migrations are the schema source of truth. Production backups, restore tests, connection pooling and operational ownership must be confirmed before launch.
 
-## D-005 — Redis and durable background jobs
+## D-005 — Durable background jobs
 
-**Status:** Proposed  
+**Status:** Open  
 **Decision:** Use Redis-backed queues or an equivalent durable job system for long-running media operations.  
 **Reason:** Video and other long-running operations must survive client disconnects and worker restarts.  
-**Consequences:** Job lifecycle, retry policy, idempotency and dead-letter handling must be implemented and tested.
+**Consequences:** Select and test job lifecycle, retry policy, idempotency and dead-letter handling before implementing asynchronous media generation.
+
+## D-006 — Supabase Row Level Security baseline
+
+**Status:** Accepted  
+**Decision:** Enable RLS on all initial public application tables. Keep client-facing policies absent until the authentication model and ownership predicates are designed and tested.  
+**Reason:** Deny direct anon/authenticated table access by default while NestJS remains the trusted data-access boundary.  
+**Consequences:** Never ship Supabase database credentials or service-role keys in Flutter. Any future direct client access requires explicit least-privilege policies and cross-account isolation tests.
+
+## D-007 — Vercel Git integration
+
+**Status:** Blocked — GitHub Login Connection required  
+**Decision:** Target a Vercel project rooted at backend/ only after the repository can be linked and the NestJS runtime adapter/build configuration has been validated. No deployment is authorized by this decision.  
+**Reason:** DALMA is a Flutter mobile client plus a NestJS API; the mobile client is not the Vercel deployment target.  
+**Consequences:** The current Vercel account connection could not link the repository because Vercel reports that a GitHub Login Connection must first be added. Do not create a production deployment or place database credentials in deployment settings until this is resolved and the backend runtime has been tested.
 
 ## Open decisions
 
-- Backend framework: NestJS, Fastify or another TypeScript framework.
-- Database migration tooling and hosting.
-- Queue library and worker deployment model.
+- Durable queue and worker deployment model.
 - Object storage provider and signed URL policy.
 - OTP/authentication provider and fallback/recovery process.
 - AI provider shortlist by capability, quality, region, latency and cost.
-- CI, deployment and monitoring stack.
+- Production secrets management, backup retention and monitoring stack.
