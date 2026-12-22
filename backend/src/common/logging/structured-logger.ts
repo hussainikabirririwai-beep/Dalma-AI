@@ -25,38 +25,33 @@ export class StructuredLogger implements LoggerService {
     process.stdout.write(output);
   }
 
-  log(message: unknown, ...optionalParams: unknown[]): void {
-    this.write('info', this.safeMessage(message), this.context(optionalParams));
+  log(message: unknown, ..._optionalParams: unknown[]): void {
+    this.write('info', this.safeMessage(message));
   }
 
-  error(message: unknown, ...optionalParams: unknown[]): void {
-    this.write('error', this.safeMessage(message), this.context(optionalParams));
+  error(message: unknown, ..._optionalParams: unknown[]): void {
+    this.write('error', this.safeMessage(message));
   }
 
-  warn(message: unknown, ...optionalParams: unknown[]): void {
-    this.write('warn', this.safeMessage(message), this.context(optionalParams));
+  warn(message: unknown, ..._optionalParams: unknown[]): void {
+    this.write('warn', this.safeMessage(message));
   }
 
-  debug(message: unknown, ...optionalParams: unknown[]): void {
-    this.write('debug', this.safeMessage(message), this.context(optionalParams));
+  debug(message: unknown, ..._optionalParams: unknown[]): void {
+    this.write('debug', this.safeMessage(message));
   }
 
-  verbose(message: unknown, ...optionalParams: unknown[]): void {
-    this.write('verbose', this.safeMessage(message), this.context(optionalParams));
+  verbose(message: unknown, ..._optionalParams: unknown[]): void {
+    this.write('verbose', this.safeMessage(message));
   }
 
-  fatal(message: unknown, ...optionalParams: unknown[]): void {
-    this.write('fatal', this.safeMessage(message), this.context(optionalParams));
+  fatal(message: unknown, ..._optionalParams: unknown[]): void {
+    this.write('fatal', this.safeMessage(message));
   }
 
   private safeMessage(message: unknown): string {
     if (message instanceof Error) return message.name;
     if (typeof message === 'string') return message;
     return 'Application event';
-  }
-
-  private context(params: unknown[]): Record<string, unknown> {
-    const context = params.find((value) => typeof value === 'string');
-    return typeof context === 'string' ? { context } : {};
   }
 }
