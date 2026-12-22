@@ -1,0 +1,52 @@
+name: Bootstrap Flutter Native Platforms
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/flutter-platform-bootstrap.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    name: Generate and commit Android/iOS scaffolding
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate native platform folders
+        working-directory: mobile
+        run: |
+          if [ -d android ] && [ -d ios ]; then
+            echo "Native platform folders already exist; nothing to do."
+            exit 0
+          fi
+          flutter create --platforms=android,ios --project-name=dalma .
+
+      - name: Verify Android debug build
+        working-directory: mobile
+        run: flutter build apk --debug
+
+      - name: Commit generated platform scaffolding
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mobile/android mobile/ios
+          if git diff --cached --quiet; then
+            echo "No generated platform changes to commit."
+            exit 0
+          fi
+          git commit -m "build: add Flutter Android and iOS platform scaffolding"
+          git push origin HEAD:main
