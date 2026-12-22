@@ -25,27 +25,27 @@ export class StructuredLogger implements LoggerService {
     process.stdout.write(output);
   }
 
-  log(message: unknown, ..._optionalParams: unknown[]): void {
+  log(message: unknown): void {
     this.write('info', this.safeMessage(message));
   }
 
-  error(message: unknown, ..._optionalParams: unknown[]): void {
+  error(message: unknown): void {
     this.write('error', this.safeMessage(message));
   }
 
-  warn(message: unknown, ..._optionalParams: unknown[]): void {
+  warn(message: unknown): void {
     this.write('warn', this.safeMessage(message));
   }
 
-  debug(message: unknown, ..._optionalParams: unknown[]): void {
+  debug(message: unknown): void {
     this.write('debug', this.safeMessage(message));
   }
 
-  verbose(message: unknown, ..._optionalParams: unknown[]): void {
+  verbose(message: unknown): void {
     this.write('verbose', this.safeMessage(message));
   }
 
-  fatal(message: unknown, ..._optionalParams: unknown[]): void {
+  fatal(message: unknown): void {
     this.write('fatal', this.safeMessage(message));
   }
 
