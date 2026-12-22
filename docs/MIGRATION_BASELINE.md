@@ -20,6 +20,20 @@ The repository also contains Prisma migration files under `backend/prisma/migrat
 
 CI currently runs `prisma validate` and `prisma generate`; it does not run `prisma migrate deploy` against the hosted database.
 
+## Read-only schema comparison (2026-12-22)
+
+A live catalog comparison was performed against the committed initial Prisma migration and the OTP throttle migration. The following were confirmed:
+
+- All six application tables and their columns are present.
+- Column data types, nullability, defaults and millisecond timestamp precision match the Prisma model.
+- Both enum types and their values match.
+- The expected primary/unique/index definitions are present.
+- All three foreign keys have the expected CASCADE delete/update actions.
+- RLS is enabled on all six tables.
+- The OTP throttle table's `lastRequestedAt` is `timestamp(3)`.
+
+This is a read-only catalog comparison, not a Prisma migration-engine diff. It does not create the missing Prisma migration history table and does not authorize running deployment migrations.
+
 ## Required reconciliation procedure
 
 Before the first Prisma-managed deployment migration:
@@ -33,7 +47,7 @@ Before the first Prisma-managed deployment migration:
 
 ## Open items
 
-- Confirm timestamp precision and all constraints match the initial Prisma migration.
+- Complete a Prisma migration-engine diff using a secure database connection; the read-only catalog comparison above is not a substitute.
 - Confirm the RLS and grants migrations exactly match the hosted database.
 - Decide who owns production migration execution and how its credentials are supplied securely.
 - Add a staging database rehearsal for baseline reconciliation and rollback before production deployment.
