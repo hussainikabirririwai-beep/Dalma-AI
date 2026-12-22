@@ -75,3 +75,16 @@ model Character {
 
   @@index([projectId, name])
 }
+
+model OtpChallenge {
+  id          String    @id @default(cuid())
+  phoneNumber String
+  provider    String
+  providerPinId String  @unique
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  createdAt   DateTime @default(now())
+
+  @@index([phoneNumber, createdAt])
+  @@index([expiresAt, consumedAt])
+}
