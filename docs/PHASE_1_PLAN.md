@@ -19,8 +19,8 @@
 - [x] Define AI Router and provider adapter boundary.
 - [x] Define synchronous and asynchronous request flows.
 - [x] Confirm backend framework and implementation package layout (NestJS modular backend).
-- [ ] Confirm database migration and background-job strategy.
-- [ ] Record architecture decisions and trade-offs.
+- [x] Provision the DALMA Supabase PostgreSQL project in Mumbai and apply the initial core schema; background-job strategy remains open.
+- [x] Record the initial PostgreSQL/Supabase decision and migration baseline; remaining architecture trade-offs are tracked in decisions.
 
 ### 3. Security and privacy
 - [x] Define secret-handling rules.
@@ -29,7 +29,7 @@
 - [ ] Select authentication/OTP approach.
 - [ ] Define data retention, export and deletion requirements.
 - [x] Define environment-based configuration and server-side secret handling; production secret manager selection remains open.
-- [ ] Complete threat-model review.
+- [ ] Complete threat-model review; Supabase currently reports RLS disabled on the five initial public tables, and policies must be designed before any client-side table access.
 
 ### 4. Engineering quality
 - [x] Define linting, formatting and test strategy (ESLint, Prettier and Jest).
@@ -57,4 +57,4 @@ Phase 1 is complete only when:
 4. Scaffold Flutter app structure and theme tokens.
 5. Add automated checks and verify both projects from a clean environment.
 
-No production provider credentials, paid generation calls or payment processing are required to complete this phase. Environment validation now rejects invalid ports, wildcard CORS, malformed database/cache URLs and partial Termii configuration. Automated tests cover environment validation, health/readiness and request-ID middleware; passing status must be confirmed by CI before marking them verified.
+The DALMA Supabase project is provisioned and its initial schema is applied. The migration is committed under `backend/prisma/migrations/`. Do not expose these tables through the Supabase client until RLS policies are designed and enabled. The database password/connection URI has not been placed in GitHub or deployment settings. No production provider credentials, paid generation calls or payment processing are required to complete this phase. Environment validation now rejects invalid ports, wildcard CORS, malformed database/cache URLs and partial Termii configuration. Automated tests cover environment validation, health/readiness and request-ID middleware; passing status must be confirmed by CI before marking them verified.
