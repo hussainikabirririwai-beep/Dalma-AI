@@ -12,17 +12,17 @@ The following tables have Row Level Security enabled:
 - `Account`
 - `Project`
 - `Character`
-- `OtpChallenge`
+- `OtpChallenge`, and `OtpRequestThrottle`
 
-No client-facing RLS policies are intentionally defined yet. In addition, direct table privileges for the PostgreSQL `anon` and `authenticated` roles have been revoked on all five tables. Default privileges for new tables, sequences and functions created by the `postgres` role in `public` have also been tightened.
+No client-facing RLS policies are intentionally defined yet. In addition, direct table privileges for the PostgreSQL `anon` and `authenticated` roles have been revoked on all six tables. Default privileges for new tables, sequences and functions created by the `postgres` role in `public` have also been tightened.
 
 This is deliberate deny-by-default behavior, not a missing implementation. Do not add broad `TO authenticated USING (true)` policies or generic policies without mapping the verified DALMA user identity to the database identity.
 
 ## Verified database permissions
 
-After migration `20261222172529_revoke_public_client_access_core_tables`:
+After migrations `20261222172529_revoke_public_client_access_core_tables` and `20261222172813_create_otp_request_throttle`:
 
-- `anon`: no SELECT, INSERT, UPDATE or DELETE privileges on the five core tables.
+- `anon`: no SELECT, INSERT, UPDATE or DELETE privileges on all six core tables.
 - `authenticated`: no SELECT, INSERT, UPDATE or DELETE privileges on the five core tables.
 - `postgres`: existing server/database owner access remains.
 - `service_role`: existing privileges remain; its key is privileged and must never enter Flutter, public builds, logs or source control.
