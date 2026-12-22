@@ -22,6 +22,9 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    env:
+      # Schema validation does not connect to a database.
+      DATABASE_URL: postgresql://dalma_ci:ci_only@localhost:5432/dalma_ci
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,6 +36,12 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+
+      - name: Validate Prisma schema
+        run: npm run db:validate
+
+      - name: Generate Prisma Client
+        run: npm run db:generate
 
       - name: Type check
         run: npm run typecheck
