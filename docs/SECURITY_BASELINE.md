@@ -7,7 +7,7 @@ This document defines minimum requirements for design and implementation. It is 
 - Use established authentication libraries and providers; do not design custom cryptography.
 - Verify phone numbers using a server-controlled OTP flow if phone login is enabled.
 - Enforce OTP expiry, attempt limits, resend cooldowns and abuse controls.
-- DALMA's current Termii integration applies per-IP request and verification throttles, a phone-number resend cooldown, provider-side PIN attempt limits and bounded expiry settings. Live provider verification remains a release prerequisite.
+- DALMA's current Termii integration applies per-IP request and verification throttles, an atomic database-backed 60-second per-phone resend reservation, provider-side PIN attempt limits and bounded expiry settings. Unit tests cover challenge expiry, rejection and replay; live provider verification remains a release prerequisite.
 - Store passwords only with a modern password-hashing function if passwords are supported.
 - Support session revocation and logout from individual devices.
 - Consider passkeys or multi-factor authentication for stronger account protection.
@@ -19,7 +19,7 @@ This document defines minimum requirements for design and implementation. It is 
 - Deny access by default.
 - Check ownership and permission on every protected resource request.
 - Enforce role and entitlement checks on the backend.
-- Current database boundary: Flutter calls NestJS; no client-side Supabase table access is enabled. RLS is on for all five core tables and `anon`/`authenticated` table privileges are revoked. See `docs/DATABASE_ACCESS_BOUNDARY.md`.
+- Current database boundary: Flutter calls NestJS; no client-side Supabase table access is enabled. RLS is on for all six core tables and `anon`/`authenticated` table privileges are revoked. See `docs/DATABASE_ACCESS_BOUNDARY.md`.
 - Never rely on a hidden button or client-side role check as authorization.
 - Test cross-account access attempts for conversations, projects, documents, assets and jobs.
 - Restrict administrative routes and record privileged actions in an audit log.
@@ -27,6 +27,7 @@ This document defines minimum requirements for design and implementation. It is 
 ## 3. Secrets and provider credentials
 
 - Keep provider API keys, database credentials, signing keys and service tokens on trusted server infrastructure.
+- A tracked-file audit found only the placeholder `backend/.env.example`; no real `.env` or credential file is tracked. Never paste live secrets into chat or source control.
 - Use environment-specific secret management; never commit secrets to Git.
 - Rotate credentials when exposed or when rotation is required by policy.
 - Use least-privilege service credentials and separate development, staging and production secrets.
