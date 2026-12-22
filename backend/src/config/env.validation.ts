@@ -75,6 +75,23 @@ export function validateEnvironment(
     }
   }
 
-  config.CORS_ORIGINS = origins.join(',');
+  const otpTtlMinutes = Number(config.TERMII_OTP_TTL_MINUTES ?? 5);
+  if (!Number.isInteger(otpTtlMinutes) || otpTtlMinutes < 1 || otpTtlMinutes > 60) {
+    throw new Error('TERMII_OTP_TTL_MINUTES must be an integer between 1 and 60');
+  }
+  config.TERMII_OTP_TTL_MINUTES = otpTtlMinutes;
+
+  const otpAttempts = Number(config.TERMII_OTP_ATTEMPTS ?? 3);
+  if (!Number.isInteger(otpAttempts) || otpAttempts < 1 || otpAttempts > 10) {
+    throw new Error('TERMII_OTP_ATTEMPTS must be an integer between 1 and 10');
+  }
+  config.TERMII_OTP_ATTEMPTS = otpAttempts;
+
+  const termiiChannel = String(config.TERMII_CHANNEL ?? 'generic').toLowerCase();
+  if (!['generic', 'dnd'].includes(termiiChannel)) {
+    throw new Error('TERMII_CHANNEL must be generic or dnd');
+  }
+  config.TERMII_CHANNEL = termiiChannel;
+
   return config;
 }
