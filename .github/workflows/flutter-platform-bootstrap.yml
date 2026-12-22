@@ -43,7 +43,7 @@ jobs:
       - name: Prepare automation branch
         id: branch
         run: |
-          branch="automation/flutter-platform-scaffolding-${GITHUB_RUN_ID}"
+          branch="automation/flutter-platform-scaffolding"
           echo "name=${branch}" >> "${GITHUB_OUTPUT}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -53,7 +53,7 @@ jobs:
             exit 0
           fi
           git commit -m "build: add Flutter Android and iOS platform scaffolding"
-          git push origin "HEAD:refs/heads/${branch}"
+          git push --force origin "HEAD:refs/heads/${branch}"
           echo "changed=true" >> "${GITHUB_OUTPUT}"
 
       - name: Open scaffolding pull request
@@ -61,18 +61,35 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
-            await github.rest.pulls.create({
+            const head = `${context.repo.owner}:${{ steps.branch.outputs.name }}`;
+            const body = [
+              '## Summary',
+              '- Adds generated Flutter Android and iOS platform folders.',
+              '- Flutter CI validates the generated platform folders, including the Android debug build.',
+              '- Analysis, widget tests and the Android debug build run on this pull request.',
+              '',
+              'No production deployment or secrets are involved.'
+            ].join('\n');
+            const existing = await github.rest.pulls.list({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              title: 'build: add Flutter Android and iOS platform scaffolding',
-              head: '${{ steps.branch.outputs.name }}',
-              base: 'main',
-              body: [
-                '## Summary',
-                '- Adds generated Flutter Android and iOS platform folders.',
-                '- Flutter CI will validate the generated platform folders, including the Android debug build.',
-                '- Flutter CI will run analysis, widget tests and another Android debug build on this pull request.',
-                '',
-                'No production deployment or secrets are involved.'
-              ].join('\n')
+              state: 'open',
+              head
             });
+            if (existing.data.length > 0) {
+              await github.rest.pulls.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: existing.data[0].number,
+                body
+              });
+            } else {
+              await github.rest.pulls.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: 'build: add Flutter Android and iOS platform scaffolding',
+                head: '${{ steps.branch.outputs.name }}',
+                base: 'main',
+                body
+              });
+            }
