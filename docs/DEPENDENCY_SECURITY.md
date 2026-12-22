@@ -29,4 +29,5 @@ The three remaining moderate findings are in the Nest CLI development toolchain 
 
 - Maintain the committed `backend/package-lock.json`; Backend CI now uses `npm ci` (PR #14, CI run `51124759786`).
 - Review the three moderate development-toolchain advisories and upgrade or override safely when compatible.
-- Review Dependabot pull requests individually; passing CI does not by itself authorize an unreviewed major upgrade.
+- `actions/checkout@v7` and `actions/setup-node@v7` were reviewed and merged after CI compatibility checks passed (PRs #2 and #1).
+- The `class-validator` 0.15.1 Dependabot PR remains open because it predates the committed lockfile; refresh and re-run `npm ci` CI before considering it.
