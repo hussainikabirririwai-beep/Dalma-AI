@@ -55,7 +55,8 @@
 - [x] Commit native Android and iOS platform scaffolding to main through reviewed PR #13; its Flutter analysis, widget tests and Android debug build passed on the PR branch.
 - [x] Verify post-merge Flutter CI on main (run 51121721383): static analysis, widget tests, native scaffolding and Android debug build all passed.
 - [x] Add `backend/package-lock.json` and switch Backend CI to `npm ci`; PR #14 merged after the lockfile CI passed.
-- [ ] Review remaining Dependabot update PRs individually; major-update proposals remain unmerged pending compatibility review.
+- [x] Review and merge Dependabot `actions/checkout@v7` (PR #2) and `actions/setup-node@v7` (PR #1) after their CI compatibility checks passed.
+- [ ] Review the remaining `class-validator` PR #10 after it is refreshed against the committed lockfile; do not merge it while its lockfile is stale.
 
 ## Acceptance criteria
 
