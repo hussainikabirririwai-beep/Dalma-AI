@@ -1,8 +1,10 @@
 # DALMA Operations Baseline
 
-## Request correlation
+## Request correlation and structured logs
 
-The backend generates a fresh UUID for every request and returns it in the `x-request-id` response header. Client-provided request IDs are not trusted. Application and infrastructure logs should include this ID when request-scoped logging is introduced. Do not log authorization headers, OTPs, passwords, provider secrets, raw session tokens or sensitive user content.
+The backend generates a fresh UUID for every request and returns it in the `x-request-id` response header. Client-provided request IDs are not trusted. The API writes newline-delimited JSON application logs with timestamp, severity, service and message fields. Completed HTTP requests include the server-generated request ID, method, normalized path, response status and duration.
+
+Do not log authorization headers, OTPs, passwords, provider secrets, raw session tokens, request bodies, query strings, user prompts, generated content or untrusted error stacks. URL path identifiers are normalized before request logging. Log retention and access must be restricted and configured by the hosting environment.
 
 ## Health checks
 
