@@ -6,6 +6,7 @@ NestJS + TypeScript API foundation for DALMA.
 
 - Node.js 20 or newer
 - npm 10 or newer
+- PostgreSQL when database-backed features are enabled
 
 ## Local setup
 
@@ -27,6 +28,12 @@ Expected response:
 }
 ```
 
+## Database foundation
+
+The initial PostgreSQL schema is in `prisma/schema.prisma`. The global `DatabaseModule` exposes `DatabaseService` (Prisma Client). The backend can start before a database URL is configured so non-database routes remain available; database-backed operations must not be enabled until a valid `DATABASE_URL` is supplied and connectivity is verified.
+
+See [Database Foundation](docs/DATABASE_FOUNDATION.md) for the schema and reviewed migration workflow.
+
 ## Security foundation
 
 - Helmet security headers
@@ -34,5 +41,6 @@ Expected response:
 - Global request validation and rejection of unknown fields
 - Global rate limiting
 - Environment-based configuration
+- Database credentials and AI provider secrets remain server-side
 
-Database, authentication, AI provider integrations and credit accounting are intentionally not marked complete. They will be implemented and verified in their own steps. Never commit a real `.env` file or provider credentials.
+Authentication, AI provider integrations and credit accounting are not marked complete. Never commit a real `.env` file or provider credentials.
