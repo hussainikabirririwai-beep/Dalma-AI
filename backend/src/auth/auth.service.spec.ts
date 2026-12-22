@@ -12,6 +12,7 @@ describe('AuthService', () => {
     otpChallenge: {
       findFirst: jest.fn(),
       create: jest.fn(),
+      $queryRaw: jest.fn(),
       updateMany: jest.fn(),
     },
   };
@@ -56,7 +57,7 @@ describe('AuthService', () => {
 
   it('enforces the per-phone resend cooldown before contacting Termii', async () => {
     configureProvider();
-    database.otpChallenge.findFirst.mockResolvedValue({ id: 'recent_challenge' });
+    database.$queryRaw.mockResolvedValue([]);
 
     const error = service.requestOtp('+2348012345678');
     await expect(error).rejects.toBeInstanceOf(HttpException);
@@ -66,7 +67,7 @@ describe('AuthService', () => {
 
   it('stores the provider challenge after a successful OTP request', async () => {
     configureProvider();
-    database.otpChallenge.findFirst.mockResolvedValue(null);
+    database.$queryRaw.mockResolvedValue([{ phoneNumber: '+2348012345678' }]);
     termii.sendOtp.mockResolvedValue({ pinId: 'provider_pin_1' });
     database.otpChallenge.create.mockResolvedValue({ id: 'challenge_1' });
 
