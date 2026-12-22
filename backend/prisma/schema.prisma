@@ -88,3 +88,10 @@ model OtpChallenge {
   @@index([phoneNumber, createdAt])
   @@index([expiresAt, consumedAt])
 }
+
+model OtpRequestThrottle {
+  phoneNumber     String   @id
+  lastRequestedAt DateTime @default(now())
+
+  @@index([lastRequestedAt])
+}
