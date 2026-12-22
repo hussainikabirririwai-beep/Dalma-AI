@@ -44,5 +44,9 @@ jobs:
       - name: Widget tests
         run: flutter test
 
+      - name: Generate native platform scaffolding
+        # The repository currently contains Flutter app source but no committed platform folders.
+        run: flutter create --platforms=android,ios --project-name=dalma .
+
       - name: Android debug build
         run: flutter build apk --debug
