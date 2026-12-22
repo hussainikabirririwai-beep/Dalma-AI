@@ -45,7 +45,8 @@ export class StructuredLogger implements LoggerService {
     ) {
       safeMetadata.path = path
         .replace(/\/[0-9a-f-]{16,}/gi, '/:id')
-        .replace(/\/\d+(?=\/|$)/g, '/:id');
+        .replace(/\/\d+(?=\/|$)/g, '/:id')
+        .replace(/\/\+?\d{6,}(?=\/|$)/g, '/:id');
     }
     if (
       typeof statusCode === 'number' &&
