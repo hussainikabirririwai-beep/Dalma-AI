@@ -29,6 +29,7 @@
 
 ### 3. Security and privacy
 - [x] Define secret-handling rules.
+- [x] Audit the tracked repository tree for environment/secret files; only the placeholder `backend/.env.example` is present, with no tracked real `.env` or credential file.
 - [x] Define authorization and resource-ownership requirements.
 - [x] Define baseline requirements for uploads, logs and AI/media flows.
 - [x] Add an initial engineering threat model in docs/THREAT_MODEL.md; independent security review remains required.
