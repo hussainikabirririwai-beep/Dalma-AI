@@ -15,18 +15,12 @@ NestJS + TypeScript API foundation for DALMA.
 3. Install dependencies with `npm install`.
 4. Start the development server with `npm run start:dev`.
 
-The API health endpoint is:
+## Health endpoints
 
-`GET http://localhost:3000/api/v1/health`
+- `GET /api/v1/health` — liveness only; confirms the API process is responding.
+- `GET /api/v1/health/ready` — readiness; returns HTTP 503 until a configured PostgreSQL database responds to a lightweight query.
 
-Expected response:
-
-```json
-{
-  "status": "ok",
-  "service": "dalma-backend"
-}
-```
+The readiness endpoint does not expose database URLs, credentials, exception messages or infrastructure details.
 
 ## Database foundation
 
@@ -40,7 +34,7 @@ See [Database Foundation](docs/DATABASE_FOUNDATION.md) for the schema and review
 - Explicit CORS allow-list
 - Global request validation and rejection of unknown fields
 - Global rate limiting
-- Environment-based configuration
+- Environment-based configuration validation
 - Database credentials and AI provider secrets remain server-side
 
 Authentication, AI provider integrations and credit accounting are not marked complete. Never commit a real `.env` file or provider credentials.
