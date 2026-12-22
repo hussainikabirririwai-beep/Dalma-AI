@@ -56,7 +56,8 @@ class _DalmaMarkPainter extends CustomPainter {
       ..lineTo(w * 0.47, h * 0.2)
       ..cubicTo(w * 0.76, h * 0.2, w * 0.83, h * 0.34, w * 0.83, h * 0.5)
       ..cubicTo(w * 0.83, h * 0.66, w * 0.76, h * 0.8, w * 0.47, h * 0.8)
-      ..lineTo(w * 0.27, h * 0.8);
+      ..lineTo(w * 0.27, h * 0.8)
+      ..close();
     canvas.drawPath(dPath, dOutline);
 
     final ribbon = Paint()
