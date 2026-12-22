@@ -26,6 +26,6 @@ Termii provider integration and server-side OTP lifecycle code are implemented a
 
 ## Validation
 
-GitHub Actions runs Flutter dependency installation, static analysis, widget tests and an Android debug build. Appearance preference persistence and the DALMA logo's accessibility label are covered by tests. The iOS native project scaffold is generated separately; an iOS build still requires macOS/Xcode CI.
+GitHub Actions runs Flutter dependency installation, static analysis, widget tests and an Android debug build. Appearance preference persistence and the DALMA logo's accessibility label are covered by tests. The Android and iOS scaffolds currently use the placeholder application/bundle identifier `com.example.dalma`; replace it with DALMA's final unique identifier before store submission. The iOS native project scaffold is generated separately; an iOS build still requires macOS/Xcode CI.
 
 The current home screen is a foundation placeholder, not the completed DALMA product UI.
