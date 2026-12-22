@@ -29,12 +29,14 @@
 - [ ] Select authentication/OTP approach.
 - [ ] Define data retention, export and deletion requirements.
 - [x] Define environment-based configuration and server-side secret handling; production secret manager selection remains open.
-- [ ] Complete threat-model review; Supabase currently reports RLS disabled on the five initial public tables, and policies must be designed before any client-side table access.
+- [ ] Complete threat-model review.
+- [x] Enable RLS on all five initial public application tables (User, Account, Project, Character, OtpChallenge).
+- [ ] Design and test ownership-aware RLS policies before allowing any Supabase client-side table access.
 
 ### 4. Engineering quality
 - [x] Define linting, formatting and test strategy (ESLint, Prettier and Jest).
 - [x] Add CI checks for static analysis, unit tests, Prisma validation/generation and build; backend CI passed on the corrected auth commit.
-- [x] Add server-generated request correlation IDs via the `x-request-id` response header; structured JSON logging remains pending.
+- [x] Add server-generated request correlation IDs via the x-request-id response header; structured JSON logging remains pending.
 - [x] Add liveness and PostgreSQL readiness endpoints with safe failure responses.
 - [ ] Establish dependency and vulnerability scanning; initial CI install reported 7 dependency vulnerabilities (3 moderate, 4 high), requiring triage.
 
@@ -57,4 +59,4 @@ Phase 1 is complete only when:
 4. Scaffold Flutter app structure and theme tokens.
 5. Add automated checks and verify both projects from a clean environment.
 
-The DALMA Supabase project is provisioned and its initial schema is applied. The migration is committed under `backend/prisma/migrations/`. Do not expose these tables through the Supabase client until RLS policies are designed and enabled. The database password/connection URI has not been placed in GitHub or deployment settings. No production provider credentials, paid generation calls or payment processing are required to complete this phase. Environment validation now rejects invalid ports, wildcard CORS, malformed database/cache URLs and partial Termii configuration. Automated tests cover environment validation, health/readiness and request-ID middleware; passing status must be confirmed by CI before marking them verified.
+The DALMA Supabase project is provisioned and its initial schema is applied. The RLS migration is committed under backend/prisma/migrations/ and applied to all five core public tables. The database reports RLS enabled on each of those tables and currently reports no client-facing policies for them. This is intentional: Supabase anon/authenticated clients must not access these tables directly until ownership-aware policies are designed and tested. The NestJS backend remains the intended trusted data-access boundary; database credentials and any service-role secret must remain server-side and must never be placed in Flutter or committed to GitHub. Internal Supabase schemas (including Vault and migration metadata) are managed separately; the application-table RLS audit above covers the exposed public schema. The database password/connection URI has not been placed in GitHub or deployment settings. No production provider credentials, paid generation calls or payment processing are required to complete this phase. Environment validation rejects invalid ports, wildcard CORS, malformed database/cache URLs and partial Termii configuration. Automated tests cover environment validation, health/readiness and request-ID middleware; passing status must be confirmed by CI before marking them verified.
