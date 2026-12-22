@@ -1,0 +1,38 @@
+# DALMA Database Migration Baseline
+
+## Current verified state
+
+The hosted Supabase project was provisioned through the Supabase migration runner. Its recorded migration history currently contains:
+
+- `20261222162940 dalma_initial_core_schema`
+- `20261222163702 enable_rls_on_core_tables`
+- `20261222172529 revoke_public_client_access_core_tables`
+- `20261222172813 create_otp_request_throttle`
+
+The hosted database has `supabase_migrations.schema_migrations`, but a read-only catalog check confirmed that `public._prisma_migrations` does not exist.
+
+The repository also contains Prisma migration files under `backend/prisma/migrations`. The initial Prisma migration includes the `OtpChallenge` table, so a later duplicate `add_otp_challenge` migration was removed to prevent a fresh migration sequence from creating that table twice.
+
+## Important safety rule
+
+**Do not run `prisma migrate deploy` against the hosted DALMA database yet.** Prisma would not know that the Supabase migration runner has already created the schema, because the Prisma migration history table is absent. Running deploy without a baseline could attempt to recreate existing types, tables, indexes or constraints.
+
+CI currently runs `prisma validate` and `prisma generate`; it does not run `prisma migrate deploy` against the hosted database.
+
+## Required reconciliation procedure
+
+Before the first Prisma-managed deployment migration:
+
+1. Compare the live database with every committed Prisma migration: enums, columns, nullability, timestamp precision, defaults, primary/unique keys, indexes, foreign keys, RLS flags, grants and default privileges.
+2. Resolve any drift by reviewing the live schema and migration SQL; do not mark a migration as applied merely because table names match.
+3. Use a trusted, access-controlled environment with the correct database connection string. Never paste credentials into chat, commit them, or put them in Flutter.
+4. After exact equivalence is demonstrated, use Prisma's supported `prisma migrate resolve --applied <migration-name>` operation for the already-applied baseline migrations, in chronological order. This records migration state without re-running their SQL.
+5. Verify Prisma's migration status and perform a non-destructive schema diff before allowing any new migration to deploy.
+6. From that point onward, use one agreed migration runner consistently. Do not apply the same schema change independently through both Supabase and Prisma migration runners.
+
+## Open items
+
+- Confirm timestamp precision and all constraints match the initial Prisma migration.
+- Confirm the RLS and grants migrations exactly match the hosted database.
+- Decide who owns production migration execution and how its credentials are supplied securely.
+- Add a staging database rehearsal for baseline reconciliation and rollback before production deployment.
