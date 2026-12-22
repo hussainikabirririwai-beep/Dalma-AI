@@ -25,7 +25,7 @@
 
 | Threat | Impact | Required controls / current status |
 |---|---|---|
-| OTP brute force, enumeration or resend abuse | Account takeover, SMS cost abuse | Expiry, attempt limits, cooldown, per-phone/IP/device throttles, generic responses and abuse monitoring. API rate limiting foundation exists; provider credentials and end-to-end OTP verification remain unconfigured. |
+| OTP brute force, enumeration or resend abuse | Account takeover, SMS cost abuse | Expiry, attempt limits, cooldown, per-phone/IP/device throttles, generic responses and abuse monitoring. Unit tests cover resend cooldown, missing/expired challenges, provider rejection, successful single consumption and replay/race rejection; the 60-second per-phone reservation is a PostgreSQL atomic upsert. Live Termii credentials and end-to-end delivery verification remain unconfigured. |
 | Cross-user object access (IDOR) | Exposure or modification of another user's data | Backend ownership checks on every resource operation; automated cross-account negative tests before feature release. |
 | Direct public database access | Bulk disclosure or tampering | RLS is enabled on all six application tables, and `anon`/`authenticated` privileges are revoked; no client-facing policies are defined. Keep database access behind NestJS until ownership-aware policies are tested. |
 | Leaked database/provider secret | Data breach, provider spend or account compromise | Server-only secrets, least privilege, protected environment variables, log redaction and rotation. No production DB URI has been copied to GitHub or Vercel. |
@@ -49,7 +49,7 @@
 
 ## 5. Required tests before Phase 1 can be closed
 
-- OTP expiry, replay, wrong-code attempt limit, resend cooldown and enumeration resistance.
+- OTP unit tests cover expired/missing challenge, wrong-code/provider rejection, resend cooldown and replay; real Termii delivery, provider-side attempt limits and enumeration-resistance tests remain release gates.
 - Authenticated user A cannot read, update or delete user B's resources.
 - Anonymous and authenticated Supabase client roles cannot read or mutate core tables; PostgreSQL privilege checks confirmed the explicit revocations. Verify both table privileges and RLS behavior after every access-control migration.
 - Server-only service credentials are absent from Flutter assets, Git history and client logs.
