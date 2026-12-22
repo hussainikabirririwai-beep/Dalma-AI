@@ -51,6 +51,9 @@ jobs:
           npm audit --omit=dev --json > npm-audit-production.json || true
           node -e 'const a=require("./npm-audit-production.json"); console.log(JSON.stringify({summary:a.metadata?.vulnerabilities, advisories:Object.entries(a.vulnerabilities??{}).map(([name,v])=>({name,severity:v.severity,isDirect:v.isDirect,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==="string"?x:{name:x.name,title:x.title,range:x.range})}))},null,2))'
 
+      - name: Enforce high and critical dependency audit gate
+        run: npm audit --audit-level=high
+
       - name: Validate Prisma schema
         run: npm run db:validate
 
