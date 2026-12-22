@@ -20,8 +20,9 @@
 - [x] Define backend domain modules.
 - [x] Define AI Router and provider adapter boundary.
 - [x] Define synchronous and asynchronous request flows.
+- [x] Select Supabase Queues (pgmq) as the initial durable queue; worker runtime, scheduling, retry/dead-letter policy and extension provisioning remain a pre-media implementation spike. The hosted PostgreSQL version is 17.12 and the pgmq extension is available but not installed.
 - [x] Confirm backend framework and implementation package layout (NestJS modular backend).
-- [x] Provision the DALMA Supabase PostgreSQL project in Mumbai and apply the initial core schema; background-job strategy remains open.
+- [x] Provision the DALMA Supabase PostgreSQL project in Mumbai and apply the initial core schema; the initial queue technology is selected (Supabase Queues/pgmq), while worker runtime and scheduling remain open.
 - [x] Record the initial PostgreSQL/Supabase decision and migration baseline; remaining architecture trade-offs are tracked in decisions.
 - [ ] Reconcile the hosted Supabase migration history with Prisma's `_prisma_migrations` baseline before any `prisma migrate deploy`; do not run deployment migrations until this is verified.
 - [ ] Link the Vercel backend project; blocked because Vercel requires a GitHub Login Connection before it can link this repository. No deployment has been created.
