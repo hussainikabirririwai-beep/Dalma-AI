@@ -19,6 +19,7 @@ This document defines minimum requirements for design and implementation. It is 
 - Deny access by default.
 - Check ownership and permission on every protected resource request.
 - Enforce role and entitlement checks on the backend.
+- Current database boundary: Flutter calls NestJS; no client-side Supabase table access is enabled. RLS is on for all five core tables and `anon`/`authenticated` table privileges are revoked. See `docs/DATABASE_ACCESS_BOUNDARY.md`.
 - Never rely on a hidden button or client-side role check as authorization.
 - Test cross-account access attempts for conversations, projects, documents, assets and jobs.
 - Restrict administrative routes and record privileged actions in an audit log.
@@ -56,7 +57,7 @@ This document defines minimum requirements for design and implementation. It is 
 
 - Collect only data needed for the feature.
 - Explain what is stored, why it is stored and how long it is retained.
-- Define export and deletion workflows.
+- Define export and deletion workflows. The engineering draft is in `docs/DATA_LIFECYCLE_POLICY.md`; its proposed retention periods require product-owner approval and legal/privacy review before launch.
 - Use private storage by default and short-lived signed links for authorized downloads.
 - Restrict access to raw user content and sensitive processing artifacts.
 - Define backup retention and deletion behavior before production launch.
