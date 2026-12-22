@@ -81,10 +81,21 @@ export class AuthService {
       });
     }
 
-    await this.database.otpChallenge.update({
-      where: { id: challenge.id },
+    const consumed = await this.database.otpChallenge.updateMany({
+      where: {
+        id: challenge.id,
+        consumedAt: null,
+        expiresAt: { gt: new Date() },
+      },
       data: { consumedAt: new Date() },
     });
+
+    if (consumed.count !== 1) {
+      throw new UnauthorizedException({
+        code: 'OTP_INVALID_OR_EXPIRED',
+        message: 'The verification code is invalid or expired.',
+      });
+    }
 
     return { verified: true };
   }
