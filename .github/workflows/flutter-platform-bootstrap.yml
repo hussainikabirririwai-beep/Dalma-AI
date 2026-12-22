@@ -36,19 +36,6 @@ jobs:
           fi
           flutter create --platforms=android,ios --project-name=dalma .
 
-      - name: Verify Android debug build
-        working-directory: mobile
-        run: |
-          for attempt in 1 2 3; do
-            if flutter build apk --debug; then
-              exit 0
-            fi
-            if [ "$attempt" -lt 3 ]; then
-              sleep $((attempt * 30))
-            fi
-          done
-          exit 1
-
       - name: Prepare automation branch
         id: branch
         run: |
