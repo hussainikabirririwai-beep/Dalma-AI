@@ -3,11 +3,14 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
+import { StructuredLogger } from './common/logging/structured-logger';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, {
     bufferLogs: true,
   });
+
+  app.useLogger(app.get(StructuredLogger));
 
   const config = app.get(ConfigService);
   const port = config.get<number>('PORT', 3000);
