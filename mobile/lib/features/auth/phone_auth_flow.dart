@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import '../../core/theme/theme_controller.dart';
+import '../../core/branding/dalma_mark.dart';
 
 const _apiBaseUrl = String.fromEnvironment(
   'DALMA_API_BASE_URL',
@@ -43,25 +44,7 @@ class AuthLandingPage extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFF08D9E8),
-                          Color(0xFF145BFF),
-                          Color(0xFF762BFF),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(28),
-                    ),
-                    child: const Icon(
-                      Icons.auto_awesome,
-                      color: Colors.white,
-                      size: 50,
-                    ),
-                  ),
+                  const DalmaMark(size: 100),
                   const SizedBox(height: 24),
                   Text(
                     'DALMA',
