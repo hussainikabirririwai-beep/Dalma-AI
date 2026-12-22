@@ -12,7 +12,8 @@ The following tables have Row Level Security enabled:
 - `Account`
 - `Project`
 - `Character`
-- `OtpChallenge`, and `OtpRequestThrottle`
+- `OtpChallenge`
+- `OtpRequestThrottle`
 
 No client-facing RLS policies are intentionally defined yet. In addition, direct table privileges for the PostgreSQL `anon` and `authenticated` roles have been revoked on all six tables. Default privileges for new tables, sequences and functions created by the `postgres` role in `public` have also been tightened.
 
