@@ -3,6 +3,15 @@
 **Last verified:** 2026-12-23  
 **Scope:** Read-only production checks and repository review. No production schema changes were made during this verification.
 
+## Latest production smoke check — 2026-12-23
+
+- Latest `main` deployment `dpl_BJrCho3fyV98odvVre1kVNS9Az4W` is `READY` and is aliased to `dalma-backend.vercel.app`.
+- `GET /api/v1/health`: HTTP 200.
+- `GET /api/v1/health/ready`: HTTP 200; database check `ok`.
+- Unauthenticated `GET /api/v1/maintenance/cleanup`: HTTP 401 `MAINTENANCE_UNAUTHORIZED`, confirming the cleanup endpoint remains protected. No cleanup operation was triggered.
+- Supabase project status is `ACTIVE_HEALTHY`; current Supabase security, performance and health checks report no warning-or-higher findings.
+- No Vercel production runtime error/fatal logs were returned for the checked 50-minute window. This is a bounded observation, not a guarantee of error-free operation.
+
 ## GitHub
 
 - Repository: `hussainikabirririwai-beep/Dalma-AI`

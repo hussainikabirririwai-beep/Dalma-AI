@@ -36,7 +36,7 @@
 - [ ] Complete independent threat-model/security review and required negative authorization tests.
 - [ ] Approve data retention periods, export/deletion behavior and legal wording with the product owner and privacy counsel.
 - [x] Implement daily protected cleanup for OTP challenges expired/consumed for at least 24 hours and OTP resend throttle rows inactive for at least 24 hours. Unit tests and production authorization check pass; the first authenticated scheduled execution remains to be observed.
-- [x] Add Vercel WAF edge rate limiting for OTP request/verification routes (30 requests per 60 seconds per source IP). This is an additional edge control, not a globally consistent application store: Vercel counters are regional and NestJS throttler storage remains process-local. A shared application-level store remains open.
+- [ ] Establish a shared/distributed rate-limit store before relying on per-IP limits across multiple serverless instances; current NestJS throttler configuration is process-local.
 - [ ] Design and test ownership-aware RLS policies before allowing any Supabase client-side table access. The current deliberate policy is NestJS-only database access.
 
 ## 4. Engineering quality
@@ -81,6 +81,6 @@ The hosted Supabase database has the six core application tables. RLS is enabled
 
 The Supabase migration ledger exists, but `public._prisma_migrations` does not. A read-only catalog comparison found the six tables, columns, timestamp precision, enums, indexes and foreign keys aligned with the committed Prisma schema. This is not a Prisma migration-engine diff. The initial migration timestamp in the Supabase ledger differs from the Prisma migration folder name. Do not run `prisma migrate deploy` until the exact baseline has been reconciled using a migration-compatible connection and Prisma's supported `migrate resolve --applied` operation. Follow `docs/MIGRATION_BASELINE.md`.
 
-The OTP provider implementation and mocked contract tests exist, but live Termii delivery has not been verified because credentials and an approved Sender ID are not configured. Vercel WAF now applies an edge rate limit of 30 requests per 60 seconds per source IP to OTP request and verification routes. Vercel counters are regional, while the NestJS throttler still uses process-local storage; the per-phone resend reservation remains database-backed and atomic across instances. A shared application-level store is still required for globally consistent per-IP limits.
+The OTP provider implementation and mocked contract tests exist, but live Termii delivery has not been verified because credentials and an approved Sender ID are not configured. Per-IP NestJS throttling currently uses the process-local default store; the per-phone resend reservation is database-backed and atomic across instances. A shared store is still required for globally consistent per-IP limits in a multi-instance/serverless deployment.
 
 See `docs/PRODUCTION_STATUS.md`, `docs/SECURITY_BASELINE.md`, `docs/THREAT_MODEL.md`, `docs/DATA_LIFECYCLE_POLICY.md` and `docs/MIGRATION_BASELINE.md` for current evidence and remaining gates.
