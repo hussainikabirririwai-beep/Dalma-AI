@@ -1,0 +1,50 @@
+# DALMA Production Verification
+
+**Last verified:** 2026-12-23  
+**Scope:** Read-only production checks and repository review. No production schema changes were made during this verification.
+
+## GitHub
+
+- Repository: `hussainikabirririwai-beep/Dalma-AI`
+- Default branch: `main`
+- Backend hardening commit: `24c061db0e1cf582a5ed84fcecc66f34bd11a460`
+- Backend CI for the hardened runtime commit passed.
+- The backend build runs Prisma Client generation followed by the NestJS build. It does not run production database migrations.
+
+## Vercel
+
+- Project: `dalma-backend`
+- Root directory: `backend`
+- Framework: NestJS
+- Node.js: `22.x`
+- Function region: `bom1` (Mumbai)
+- Production domain: `https://dalma-backend.vercel.app`
+- Latest inspected production deployment: `dpl_9BkBeeyWkEv3HmFCMP9dZmFZM8Xv` — `READY`
+- Production health: `GET /api/v1/health` returned HTTP 200.
+- Production readiness: `GET /api/v1/health/ready` returned HTTP 200 with `database: ok`.
+
+The Vercel project has a server-side `DATABASE_URL` configured. Secret values are intentionally not recorded here. Termii credentials are not yet configured, so real phone delivery has not been verified. Exact browser CORS origins should be set only when the web/admin origin is known; native Flutter Android/iOS clients are not subject to browser CORS enforcement.
+
+## Supabase
+
+- Project: `DALMA`
+- Region: `ap-south-1` (Mumbai)
+- PostgreSQL: `17.12`
+- Six core public tables exist: `User`, `Account`, `Project`, `Character`, `OtpChallenge`, `OtpRequestThrottle`.
+- RLS is enabled on all six tables.
+- `anon` and `authenticated` do not have SELECT privileges on those tables.
+- `service_role` has the expected server-side SELECT privilege; privileged credentials must never enter Flutter or source control.
+- The database connection was verified from the production readiness endpoint.
+
+## Remaining Phase 1 gates
+
+1. **Prisma baseline:** Supabase migration history exists, but `public._prisma_migrations` does not. The initial migration version in Supabase's ledger differs from the Prisma folder timestamp. Complete a Prisma migration-engine diff and a controlled `migrate resolve --applied` baseline using a migration-compatible direct/session connection. Do not run `prisma migrate deploy` before this is done.
+2. **OTP live test:** configure Termii credentials in Vercel's secret settings and verify delivery, correct/incorrect code, expiry and replay behavior in a non-production test.
+3. **Security review:** complete negative authorization tests and an independent threat-model review before launch.
+4. **Data lifecycle:** obtain approval for retention periods, export/deletion behavior and legal wording.
+5. **Operations:** establish backup retention, restore rehearsal, error monitoring and incident-response procedures.
+6. **Browser CORS:** configure exact production origins only if a Flutter web/admin client is deployed.
+
+## Safety note
+
+This status document intentionally contains no passwords, API keys, tokens or full connection strings. A green health check proves the API can reach PostgreSQL; it does not prove that migration history, OTP delivery, backups, authorization coverage or launch readiness are complete.

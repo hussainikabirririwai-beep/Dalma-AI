@@ -26,7 +26,7 @@ DALMA is a cross-platform AI product for Android and iOS, built with Flutter and
 | Primary database | Supabase-hosted PostgreSQL |
 | Durable jobs | Supabase Queues (`pgmq`) initially; Redis only if a measured need emerges |
 | File storage | Private object storage with signed access |
-| Delivery | CI checks first; deployment environments added after the foundation is verified |
+| Backend hosting | Vercel, Node.js 22.x, Mumbai region (`bom1`) |
 
 The specific framework, hosting provider and AI providers are intentionally adapter-based so they can be selected or changed without rewriting product features.
 
@@ -37,6 +37,7 @@ The specific framework, hosting provider and AI providers are intentionally adap
 - `docs/SECURITY_BASELINE.md` — minimum security requirements
 - `docs/PHASE_1_PLAN.md` — Phase 1 deliverables and acceptance criteria
 - `docs/DECISIONS.md` — recorded technical decisions and open choices
+- `docs/PRODUCTION_STATUS.md` — latest verified GitHub, Vercel and Supabase status
 
 ## Development principles
 
@@ -50,7 +51,7 @@ The specific framework, hosting provider and AI providers are intentionally adap
 
 ## Current status
 
-**Phase 1 — Foundation, Architecture & Security: in progress.** Backend and Flutter CI are active; Supabase database access is locked down by default, OTP resend throttling is atomic, and a reproducible npm lockfile is committed. Vercel repository linking, live Termii verification, Prisma migration-history reconciliation and final security/privacy gates remain open.
+**Phase 1 — Foundation, Architecture & Security: in progress.** The backend is deployed to Vercel and its production readiness endpoint has verified the Supabase database connection. All six core application tables have RLS enabled and direct `anon`/`authenticated` table access revoked. Backend and Flutter CI are active. Prisma migration-history reconciliation, live Termii verification, and final security/privacy/operations gates remain open.
 
 This repository currently contains the project foundation and planning documents. Runtime features will be added after the architecture and security baseline are established and verified.
 

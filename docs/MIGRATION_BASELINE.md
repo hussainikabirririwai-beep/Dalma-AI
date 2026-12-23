@@ -12,13 +12,21 @@ The hosted Supabase project was provisioned through the Supabase migration runne
 
 The hosted database has `supabase_migrations.schema_migrations`, but a read-only catalog check confirmed that `public._prisma_migrations` does not exist.
 
-The repository also contains Prisma migration files under `backend/prisma/migrations`. The throttle timestamp precision was explicitly aligned to `timestamp(3)` and verified against the Prisma `DateTime` model. The initial Prisma migration includes the `OtpChallenge` table, so a later duplicate `add_otp_challenge` migration was removed to prevent a fresh migration sequence from creating that table twice.
+The repository also contains Prisma migration files under `backend/prisma/migrations`. The initial Prisma migration folder is named `20261222150000_dalma_initial_core_schema`, while the Supabase migration ledger records the corresponding initial schema as `20261222162940_dalma_initial_core_schema`. These are separate migration ledgers; the timestamp difference must be preserved and explicitly reconciled rather than silently treated as the same Prisma migration record.
+
+The throttle timestamp precision was explicitly aligned to `timestamp(3)` and verified against the Prisma `DateTime` model. The initial Prisma migration includes the `OtpChallenge` table, so a later duplicate `add_otp_challenge` migration was removed to prevent a fresh migration sequence from creating that table twice.
 
 ## Important safety rule
 
 **Do not run `prisma migrate deploy` against the hosted DALMA database yet.** Prisma would not know that the Supabase migration runner has already created the schema, because the Prisma migration history table is absent. Running deploy without a baseline could attempt to recreate existing types, tables, indexes or constraints.
 
 CI currently runs `prisma validate` and `prisma generate`; it does not run `prisma migrate deploy` against the hosted database.
+
+## Connection requirements
+
+The backend runtime uses the Supabase transaction pooler for application queries. Prisma migration-engine operations must use a migration-compatible direct/session connection, not blindly reuse the transaction-pooled runtime URL. The current deployment has a runtime `DATABASE_URL`; a separately verified migration connection and controlled migration runner have not yet been established.
+
+Do not copy the production password into source control, chat, build logs or Flutter. Configure any migration connection only in an access-controlled secret store, and scope it to the migration job that needs it.
 
 ## Read-only schema comparison (2026-12-22)
 
@@ -40,14 +48,14 @@ Before the first Prisma-managed deployment migration:
 
 1. Compare the live database with every committed Prisma migration: enums, columns, nullability, timestamp precision, defaults, primary/unique keys, indexes, foreign keys, RLS flags, grants and default privileges.
 2. Resolve any drift by reviewing the live schema and migration SQL; do not mark a migration as applied merely because table names match.
-3. Use a trusted, access-controlled environment with the correct database connection string. Never paste credentials into chat, commit them, or put them in Flutter.
-4. After exact equivalence is demonstrated, use Prisma's supported `prisma migrate resolve --applied <migration-name>` operation for the already-applied baseline migrations, in chronological order. This records migration state without re-running their SQL.
+3. Use a trusted, access-controlled environment with the correct migration-compatible database connection. Never paste credentials into chat, commit them, or put them in Flutter.
+4. After exact equivalence is demonstrated, use Prisma's supported `prisma migrate resolve --applied <migration-name>` operation for the already-applied Prisma baseline migrations, in chronological order. This records migration state without re-running their SQL.
 5. Verify Prisma's migration status and perform a non-destructive schema diff before allowing any new migration to deploy.
 6. From that point onward, use one agreed migration runner consistently. Do not apply the same schema change independently through both Supabase and Prisma migration runners.
 
 ## Open items
 
-- Complete a Prisma migration-engine diff using a secure database connection; the read-only catalog comparison above is not a substitute.
+- Complete a Prisma migration-engine diff using a secure migration-compatible connection; the read-only catalog comparison above is not a substitute.
 - Confirm the RLS and grants migrations exactly match the hosted database.
 - Decide who owns production migration execution and how its credentials are supplied securely.
 - Add a staging database rehearsal for baseline reconciliation and rollback before production deployment.
