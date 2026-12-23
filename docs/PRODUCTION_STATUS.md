@@ -23,7 +23,11 @@
 - Production domain: `https://dalma-backend.vercel.app`
 - Latest inspected production deployment: `dpl_9BkBeeyWkEv3HmFCMP9dZmFZM8Xv` — `READY`
 - Production health: `GET /api/v1/health` returned HTTP 200.
-- Production readiness: `GET /api/v1/health/ready` returned HTTP 200 with `database: ok`.
+- Production readiness: `GET /api/v1/health/ready` returned HTTP 200 with `database: ok` after the transaction-pooler fix.
+- Deployment `dpl_GFGh8sndEy9tN6BVvKhahpaJjNLs` (commit `6cd0995175843de0588735354ff416e5437f4ad4`) reached `READY`.
+- Supabase logs identified PostgreSQL `42P05` (duplicate prepared statement) on the transaction pooler. The backend now automatically adds Prisma's `pgbouncer=true` and `connection_limit=1` when `DATABASE_URL` uses port `6543`; no database password was read or changed for this fix.
+- Post-fix verification: production readiness returned HTTP 200 with `database: ok`, and no new `42P05` events were found in the checked Supabase log window.
+- Backend CI run `51401238443` passed on commit `40401eeb32f5c12dfcd4a50f19c331b3321fcf20`, including typecheck, lint, unit tests and build.
 - A server-side `DATABASE_URL` is configured. Secret values are intentionally not recorded here.
 
 The Termii credentials are not configured, so real phone delivery has not been verified. The current NestJS throttler uses its process-local default storage; per-IP throttling is therefore not globally coordinated across serverless instances. The per-phone 60-second resend reservation is database-backed and atomic. A shared rate-limit store is a remaining security gate. Exact browser CORS origins should be set only if a Flutter web/admin client is introduced; native Android/iOS clients are not subject to browser CORS enforcement.
