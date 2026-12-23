@@ -65,8 +65,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gpg --batch --yes --pinentry-mode loopback \
-            --passphrase "${BACKUP_ENCRYPTION_KEY}" \
+          printf '%s' "${BACKUP_ENCRYPTION_KEY}" | \
+            gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
             --symmetric --cipher-algo AES256 \
             --output /tmp/dalma-backup/dalma-production.dump.gpg \
             /tmp/dalma-backup/dalma-production.dump
