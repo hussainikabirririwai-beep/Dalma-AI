@@ -65,4 +65,16 @@ describe('validateEnvironment', () => {
       'TERMII_CHANNEL must be generic or dnd',
     );
   });
+  it('accepts a sufficiently long scheduled-maintenance secret', () => {
+    expect(() =>
+      validateEnvironment({ CRON_SECRET: 'a'.repeat(32) }),
+    ).not.toThrow();
+  });
+
+  it('rejects a weak scheduled-maintenance secret', () => {
+    expect(() => validateEnvironment({ CRON_SECRET: 'too-short' })).toThrow(
+      'CRON_SECRET must contain at least 32 characters when configured',
+    );
+  });
+
 });
