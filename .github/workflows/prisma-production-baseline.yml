@@ -1,0 +1,120 @@
+name: Prisma Production Baseline
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_production_baseline:
+        description: "Explicitly confirm that the reviewed production schema matches all committed Prisma migrations"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dalma-production-prisma-baseline
+  cancel-in-progress: false
+
+jobs:
+  baseline:
+    name: Verify and record the existing production schema
+    if: inputs.confirm_production_baseline == 'yes'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.DALMA_MIGRATION_DATABASE_URL }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Require a migration-compatible connection
+        shell: bash
+        run: |
+          if [ -z "${DATABASE_URL}" ]; then
+            echo "::error::Configure DALMA_MIGRATION_DATABASE_URL as a protected GitHub Actions secret."
+            exit 1
+          fi
+          case "${DATABASE_URL}" in
+            *pooler.supabase.com*)
+              echo "::error::Use a migration-compatible direct/session connection, not the transaction pooler."
+              exit 1
+              ;;
+          esac
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Validate Prisma schema
+        run: npx prisma validate
+
+      - name: Require an exact Prisma schema match before recording history
+        run: npx prisma migrate diff --from-url "${DATABASE_URL}" --to-schema-datamodel prisma/schema.prisma --exit-code
+
+      - name: Verify RLS and revoke direct client table access
+        run: |
+          npx prisma db execute --stdin <<'SQL'
+          DO $$
+          DECLARE
+            table_name text;
+          BEGIN
+            FOREACH table_name IN ARRAY ARRAY[
+              'User',
+              'Account',
+              'Project',
+              'Character',
+              'OtpChallenge',
+              'OtpRequestThrottle'
+            ]
+            LOOP
+              IF NOT EXISTS (
+                SELECT 1
+                FROM pg_class c
+                JOIN pg_namespace n ON n.oid = c.relnamespace
+                WHERE n.nspname = 'public'
+                  AND c.relname = table_name
+                  AND c.relrowsecurity
+              ) THEN
+                RAISE EXCEPTION 'RLS is not enabled on public.%', table_name;
+              END IF;
+
+              IF has_table_privilege('anon', format('public.%I', table_name), 'SELECT')
+                OR has_table_privilege('anon', format('public.%I', table_name), 'INSERT')
+                OR has_table_privilege('anon', format('public.%I', table_name), 'UPDATE')
+                OR has_table_privilege('anon', format('public.%I', table_name), 'DELETE')
+                OR has_table_privilege('authenticated', format('public.%I', table_name), 'SELECT')
+                OR has_table_privilege('authenticated', format('public.%I', table_name), 'INSERT')
+                OR has_table_privilege('authenticated', format('public.%I', table_name), 'UPDATE')
+                OR has_table_privilege('authenticated', format('public.%I', table_name), 'DELETE')
+              THEN
+                RAISE EXCEPTION 'Unexpected anon/authenticated table privilege on public.%', table_name;
+              END IF;
+            END LOOP;
+          END
+          $$;
+          SQL
+
+      - name: Record already-applied Prisma migrations without executing their SQL
+        run: |
+          npx prisma migrate resolve --applied 20261222150000_dalma_initial_core_schema
+          npx prisma migrate resolve --applied 20261222163702_enable_rls_on_core_tables
+          npx prisma migrate resolve --applied 20261222172529_revoke_public_client_access_core_tables
+          npx prisma migrate resolve --applied 20261222172813_create_otp_request_throttle
+          npx prisma migrate resolve --applied 20261222173242_align_otp_throttle_timestamp_precision
+
+      - name: Verify Prisma migration history
+        run: npx prisma migrate status
