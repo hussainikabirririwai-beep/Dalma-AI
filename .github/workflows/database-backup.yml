@@ -1,0 +1,98 @@
+name: DALMA Encrypted Production Database Backup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dalma-production-database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Dump, encrypt, and validate production database
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: postgres:17-bookworm
+    env:
+      DATABASE_URL: ${{ secrets.DALMA_MIGRATION_DATABASE_URL }}
+      BACKUP_ENCRYPTION_KEY: ${{ secrets.DALMA_BACKUP_ENCRYPTION_KEY }}
+      PGSSLMODE: require
+    steps:
+      - name: Install encryption and checksum tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends gnupg coreutils
+          rm -rf /var/lib/apt/lists/*
+
+      - name: Validate required secrets and connection type
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${DATABASE_URL}" ]; then
+            echo "::error::Add DALMA_MIGRATION_DATABASE_URL as a GitHub Actions secret."
+            exit 1
+          fi
+          if [ -z "${BACKUP_ENCRYPTION_KEY}" ] || [ "${#BACKUP_ENCRYPTION_KEY}" -lt 32 ]; then
+            echo "::error::Add DALMA_BACKUP_ENCRYPTION_KEY as a random secret of at least 32 characters."
+            exit 1
+          fi
+          node -e '
+            const u = new URL(process.env.DATABASE_URL);
+            if (u.port === "6543" || u.searchParams.get("pgbouncer") === "true") {
+              console.error("Use Supabase direct connection or Session Pooler (port 5432), not Transaction Pooler.");
+              process.exit(1);
+            }
+          '
+          command -v pg_dump
+          pg_dump --version
+
+      - name: Create production database dump
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p /tmp/dalma-backup
+          pg_dump --no-owner --no-acl --format=custom --compress=6 \
+            --file=/tmp/dalma-backup/dalma-production.dump "${DATABASE_URL}"
+          test -s /tmp/dalma-backup/dalma-production.dump
+          pg_restore --list /tmp/dalma-backup/dalma-production.dump \
+            > /tmp/dalma-backup/archive-contents.txt
+          test -s /tmp/dalma-backup/archive-contents.txt
+
+      - name: Encrypt archive with GPG AES-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          gpg --batch --yes --pinentry-mode loopback \
+            --passphrase "${BACKUP_ENCRYPTION_KEY}" \
+            --symmetric --cipher-algo AES256 \
+            --output /tmp/dalma-backup/dalma-production.dump.gpg \
+            /tmp/dalma-backup/dalma-production.dump
+          test -s /tmp/dalma-backup/dalma-production.dump.gpg
+          sha256sum /tmp/dalma-backup/dalma-production.dump.gpg \
+            > /tmp/dalma-backup/SHA256SUMS
+          {
+            echo "Created UTC: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            echo "Repository commit: ${GITHUB_SHA}"
+            echo "PostgreSQL client: $(pg_dump --version)"
+            echo "Archive validation: pg_restore --list passed before encryption"
+            echo "Encryption: GPG symmetric AES-256"
+            echo "Plaintext archive is not included in the artifact."
+          } > /tmp/dalma-backup/README.txt
+          rm -f /tmp/dalma-backup/dalma-production.dump /tmp/dalma-backup/archive-contents.txt
+
+      - name: Upload encrypted backup artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: dalma-production-backup-${{ github.run_id }}
+          path: |
+            /tmp/dalma-backup/dalma-production.dump.gpg
+            /tmp/dalma-backup/SHA256SUMS
+            /tmp/dalma-backup/README.txt
+          if-no-files-found: error
+          retention-days: 7
