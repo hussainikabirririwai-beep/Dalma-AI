@@ -24,7 +24,7 @@ CI currently runs `prisma validate` and `prisma generate`; it does not run `pris
 
 ## Connection requirements
 
-The backend runtime uses the Supabase transaction pooler for application queries. Prisma migration-engine operations must use a migration-compatible direct/session connection, not blindly reuse the transaction-pooled runtime URL. The current deployment has a runtime `DATABASE_URL`; a separately verified migration connection and controlled migration runner have not yet been established.
+The backend runtime uses the Supabase transaction pooler for application queries. Prisma migration-engine operations must use a migration-compatible direct connection or the Supabase **Session Pooler on port 5432**. Do not use the **Transaction Pooler on port 6543** or a URL with `pgbouncer=true`. The guarded workflow rejects port 6543 / `pgbouncer=true` while allowing a Session Pooler URL on port 5432. The current deployment has a runtime `DATABASE_URL`; a separately verified migration connection and controlled migration runner have not yet been established.
 
 Do not copy the production password into source control, chat, build logs or Flutter. Configure any migration connection only in an access-controlled secret store, and scope it to the migration job that needs it.
 
@@ -65,7 +65,7 @@ Before the first Prisma-managed deployment migration:
 The repository now includes `.github/workflows/prisma-production-baseline.yml`. It is manual-only and refuses to proceed unless the operator explicitly selects `yes`. Before writing Prisma migration metadata, it:
 
 1. Requires the GitHub Actions secret `DALMA_MIGRATION_DATABASE_URL`.
-2. Rejects the Supabase transaction-pooler hostname.
+2. Rejects the Supabase transaction pooler (port 6543 or `pgbouncer=true`) while allowing a migration-compatible direct connection or Session Pooler on port 5432.
 3. Runs Prisma's schema diff and requires no schema changes.
 4. Verifies RLS is enabled on all six core tables and that `anon` and `authenticated` have no direct SELECT/INSERT/UPDATE/DELETE privileges.
 5. Uses `prisma migrate resolve --applied` for the five committed migrations. It does not execute migration SQL.
