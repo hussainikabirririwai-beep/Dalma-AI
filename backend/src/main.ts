@@ -1,4 +1,4 @@
-import { ValidationPipe } from '@nestjs/common';
+import { RequestMethod, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import helmet from 'helmet';
@@ -22,7 +22,9 @@ async function bootstrap(): Promise<void> {
     .filter(Boolean);
 
   app.use(helmet());
-  app.setGlobalPrefix(apiPrefix);
+  app.setGlobalPrefix(apiPrefix, {
+    exclude: [{ path: '', method: RequestMethod.GET }],
+  });
   app.enableCors({
     origin: allowedOrigins,
     credentials: true,
