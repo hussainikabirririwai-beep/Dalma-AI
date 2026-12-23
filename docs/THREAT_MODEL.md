@@ -26,7 +26,7 @@
 | Threat | Impact | Required controls / current status |
 |---|---|---|
 | OTP brute force, enumeration or resend abuse | Account takeover, SMS cost abuse | OTP expiry and provider attempt limits, route throttling, generic responses and abuse monitoring. Unit tests cover cooldown, missing/expired challenge, provider rejection, successful consumption and replay/race rejection. The 60-second per-phone reservation is a PostgreSQL atomic upsert. Live Termii delivery remains unverified. |
-| Distributed rate-limit bypass | Abuse spread across serverless instances | NestJS throttler currently uses its process-local default store. Per-phone cooldown is database-backed, but consistent per-IP enforcement across instances requires a shared store; this remains open. |
+| Distributed rate-limit bypass | Abuse spread across serverless instances | Vercel WAF now applies a 30 requests / 60 seconds per-source-IP fixed-window limit to OTP request and verification routes before requests reach the API. WAF counters are regional, and the NestJS throttler still uses process-local storage; this is defense in depth, not a globally consistent shared application store. A shared store remains open. Per-phone cooldown is database-backed. |
 | Cross-user object access (IDOR) | Exposure or modification of another user's data | Enforce ownership and permission checks on every protected resource operation. Automated cross-account negative tests are required before resource features launch. |
 | Direct public database access | Bulk disclosure or tampering | RLS is enabled on all six core tables and anon/authenticated table privileges are revoked. No client-facing policies are defined. Keep application access behind NestJS until identity mapping and ownership policies are reviewed. |
 | Leaked database/provider secret | Data breach, provider spend or account compromise | Keep secrets server-side in protected deployment settings, use least privilege, redact logs and rotate credentials. The Vercel project has a server-side DATABASE_URL; no secret values are stored in GitHub or this document. |
@@ -40,6 +40,7 @@
 ## 4. Existing safeguards verified in Phase 1
 
 - NestJS backend includes request validation, security headers through Helmet, a global rate-limiting guard, auth-route throttling and safe health/readiness behavior.
+- Vercel WAF has an active fixed-window rule for `/api/v1/auth/otp/request` and `/api/v1/auth/otp/verify`: 30 requests per 60 seconds per source IP, returning the configured rate-limit response before traffic reaches the backend. WAF counters are regional; do not treat this as a global distributed application store.
 - The daily OTP cleanup endpoint requires a production-only 32+ character bearer secret and compares it using a constant-time check; an unauthenticated production request was verified to return HTTP 401. Cleanup retains a 24-hour grace period after OTP expiry/consumption and after the last resend-throttle activity.
 - Server-generated request IDs are returned in the `x-request-id` response header.
 - Structured logger tests verify that arbitrary message/error text, unapproved metadata, reserved-field overrides and phone-number path segments are not emitted.
@@ -55,7 +56,7 @@
 ## 5. Required tests before Phase 1 closure / launch
 
 - Verify real Termii delivery, correct/incorrect/expired/replayed codes and provider-side attempt limits in a controlled non-production environment.
-- Add a shared store for distributed per-IP throttling before relying on IP limits across serverless instances.
+- Add a shared application-level store for globally consistent per-IP throttling; the Vercel WAF rule is regional edge protection and does not replace this control.
 - Authenticated user A cannot read, update or delete user B's resources.
 - Anonymous and authenticated Supabase client roles cannot read or mutate core tables; repeat privilege and RLS checks after access-control migrations.
 - Server-only credentials are absent from Flutter assets, Git history and client logs.
@@ -67,4 +68,4 @@
 
 ## 6. Residual risks and exclusions
 
-This is an initial engineering threat model, not a penetration test, formal privacy impact assessment, legal opinion or guarantee of security. Prisma migration baseline, live OTP delivery, distributed rate-limit storage, ownership-aware authorization tests, upload isolation, credit ledger, AI usage controls, admin audit controls, backup/restore and independent security review remain open. No production release should occur until applicable controls are implemented and verified.
+This is an initial engineering threat model, not a penetration test, formal privacy impact assessment, legal opinion or guarantee of security. Prisma migration baseline, live OTP delivery, globally consistent shared rate-limit storage, ownership-aware authorization tests, upload isolation, credit ledger, AI usage controls, admin audit controls, backup/restore and independent security review remain open. No production release should occur until applicable controls are implemented and verified.

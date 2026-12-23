@@ -29,9 +29,11 @@
 - Post-fix verification: production readiness returned HTTP 200 with `database: ok`, and no new `42P05` events were found in the checked Supabase log window.
 - Backend CI run `51402337590` passed on commit `7d9b5040f37ceeff3ee21fac8263a2da55c3f0fd`, including typecheck, lint, unit tests and build.
 - A daily Vercel Cron at 03:00 UTC now calls the protected `/api/v1/maintenance/cleanup` endpoint. A production-only sensitive `CRON_SECRET` is configured in Vercel. The endpoint deletes OTP challenges expired or consumed for at least 24 hours and OTP resend throttle rows inactive for at least 24 hours. Production unauthenticated request was verified to return HTTP 401; no cleanup was executed during this verification.
+- An active Vercel WAF rule named `DALMA OTP abuse rate limit` matches `/api/v1/auth/otp/request` and `/api/v1/auth/otp/verify`, with a fixed-window limit of 30 requests per 60 seconds per source IP and a rate-limit response after the threshold. The active rule was read back from Vercel and reports `valid: true`. WAF counters are regional; this is edge defense in depth, not a globally consistent application-level store.
+- Vercel WAF rate limiting is available on Hobby; the plan includes 1,000,000 allowed rate-limited requests, with usage-based pricing beyond the included allowance.
 - A server-side `DATABASE_URL` is configured. Secret values are intentionally not recorded here.
 
-The Termii credentials are not configured, so real phone delivery has not been verified. The current NestJS throttler uses its process-local default storage; per-IP throttling is therefore not globally coordinated across serverless instances. The per-phone 60-second resend reservation is database-backed and atomic. A shared rate-limit store is a remaining security gate. Exact browser CORS origins should be set only if a Flutter web/admin client is introduced; native Android/iOS clients are not subject to browser CORS enforcement.
+The Termii credentials are not configured, so real phone delivery has not been verified. The OTP routes now have an active Vercel WAF edge limit of 30 requests per 60 seconds per source IP; WAF counters are regional. The NestJS throttler still uses its process-local default storage, while the per-phone 60-second resend reservation is database-backed and atomic. A globally consistent shared application-level rate-limit store remains a security gate. Exact browser CORS origins should be set only if a Flutter web/admin client is introduced; native Android/iOS clients are not subject to browser CORS enforcement.
 
 ## Supabase
 
@@ -48,7 +50,7 @@ The Termii credentials are not configured, so real phone delivery has not been v
 
 1. **Prisma baseline:** Supabase migration history exists, but `public._prisma_migrations` does not. The initial migration version in Supabase's ledger differs from the Prisma folder timestamp. Complete a Prisma migration-engine diff and a controlled `migrate resolve --applied` baseline using a migration-compatible direct/session connection. Do not run `prisma migrate deploy` before this is done.
 2. **OTP live test:** configure Termii credentials in Vercel's secret settings and verify delivery, correct/incorrect code, expiry and replay behavior in a non-production test.
-3. **Distributed throttling:** configure a shared store for consistent per-IP limits across serverless instances.
+3. **Distributed throttling:** the OTP endpoints have an active Vercel WAF edge limit (30 requests/60 seconds per source IP), but regional counters and process-local NestJS storage do not provide globally consistent application-level enforcement. Add and verify a shared application-level store.
 4. **Security review:** complete negative authorization tests and an independent threat-model review before launch.
 5. **Data lifecycle:** obtain approval for retention periods, export/deletion behavior and legal wording.
 6. **Operations:** establish backup retention, restore rehearsal, error monitoring and incident-response procedures.
