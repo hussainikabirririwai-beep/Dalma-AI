@@ -1,12 +1,12 @@
 # DALMA Phase 1 Threat Model
 
 **Status:** Initial engineering review — not an independent security assessment  
-**Scope:** Flutter mobile client, NestJS API, Supabase PostgreSQL, OTP provider boundary, AI/media provider boundary, GitHub CI and planned Vercel hosting.
+**Scope:** Flutter mobile client, NestJS API, Supabase PostgreSQL, Termii OTP boundary, planned AI/media provider boundary, GitHub CI and Vercel production hosting.
 
 ## 1. Assets to protect
 
 - User identity and phone numbers.
-- Authentication challenges, access/refresh tokens and recovery material.
+- Authentication challenges, sessions and recovery material.
 - User projects, characters, documents, prompts, uploads and generated media.
 - Credit balances, usage records and future payment references.
 - Provider credentials, database credentials and signing secrets.
@@ -14,52 +14,56 @@
 
 ## 2. Trust boundaries
 
-1. **Mobile device → API:** Treat every client field, device identifier, file and request as untrusted. Enforce authentication, validation, rate limits and authorization in NestJS.
-2. **API → PostgreSQL:** Only trusted server code may use database credentials. Keep service-role credentials out of the Flutter application and repository.
-3. **API → OTP provider:** Treat provider availability and responses as untrusted. Never expose OTP values or provider credentials in logs or client responses.
+1. **Mobile device → API:** Treat every client field, device identifier, file and request as untrusted. Enforce validation, throttling and authorization in NestJS.
+2. **API → PostgreSQL:** Only trusted server code may use database credentials. Keep database credentials and service-role keys out of Flutter and source control.
+3. **API → Termii:** Treat provider availability and responses as untrusted. Never expose OTP values, PIN IDs or provider credentials in logs or client responses.
 4. **API → AI/media providers:** Send only authorized data, use server-held credentials, validate returned media and enforce cost/usage limits.
-5. **GitHub CI → deployment platform:** Build only reviewed code; expose deployment credentials only to protected deployment jobs. No production deployment is configured yet.
+5. **GitHub CI → deployment platform:** Build reviewed code; expose deployment credentials only to protected deployment jobs.
 6. **Operator → production systems:** Require least privilege, traceable changes, secret rotation and an auditable release process.
 
-## 3. Threat scenarios and required controls
+## 3. Threat scenarios and controls
 
 | Threat | Impact | Required controls / current status |
 |---|---|---|
-| OTP brute force, enumeration or resend abuse | Account takeover, SMS cost abuse | Expiry, attempt limits, cooldown, per-phone/IP/device throttles, generic responses and abuse monitoring. Unit tests cover resend cooldown, missing/expired challenges, provider rejection, successful single consumption and replay/race rejection; the 60-second per-phone reservation is a PostgreSQL atomic upsert. Live Termii credentials and end-to-end delivery verification remain unconfigured. |
-| Cross-user object access (IDOR) | Exposure or modification of another user's data | Backend ownership checks on every resource operation; automated cross-account negative tests before feature release. |
-| Direct public database access | Bulk disclosure or tampering | RLS is enabled on all six application tables, and `anon`/`authenticated` privileges are revoked; no client-facing policies are defined. Keep database access behind NestJS until ownership-aware policies are tested. |
-| Leaked database/provider secret | Data breach, provider spend or account compromise | Server-only secrets, least privilege, protected environment variables, log redaction and rotation. No production DB URI has been copied to GitHub or Vercel. |
-| Malicious uploads or prompt injection | Code execution, data exfiltration or unsafe provider actions | File size/type validation, isolated processing, malware/content checks, SSRF controls and treating prompts/uploads/provider outputs as untrusted. Detailed upload pipeline remains future work. |
-| AI/media cost abuse | Unexpected spend and service exhaustion | Server-side quotas, per-user rate limits, provider budgets, idempotency and auditable usage ledger. Not yet implemented end-to-end. |
-| Voice cloning/identification misuse | Impersonation, privacy and biometric harm | Explicit consent and rights checks, anti-impersonation restrictions, restricted access, retention/deletion controls and abuse reporting. Feature is not enabled. |
-| Credit race/double charge | Financial loss and incorrect balances | Append-only ledger, transactional reservations/charges/refunds and idempotency keys. Financial subsystem is not implemented yet. |
-| Admin privilege misuse | Unauthorized data access or configuration changes | Role checks, least privilege, audit trail, strong admin authentication and alerting. Admin feature is not enabled. |
-| Deployment/CI secret exposure | Production compromise | Minimal workflow permissions, protected deployment environments, reviewed dependencies, no secrets in logs or build artifacts. Vercel Git connection is currently blocked; no deployment secrets are configured. |
+| OTP brute force, enumeration or resend abuse | Account takeover, SMS cost abuse | OTP expiry and provider attempt limits, route throttling, generic responses and abuse monitoring. Unit tests cover cooldown, missing/expired challenge, provider rejection, successful consumption and replay/race rejection. The 60-second per-phone reservation is a PostgreSQL atomic upsert. Live Termii delivery remains unverified. |
+| Distributed rate-limit bypass | Abuse spread across serverless instances | NestJS throttler currently uses its process-local default store. Per-phone cooldown is database-backed, but consistent per-IP enforcement across instances requires a shared store; this remains open. |
+| Cross-user object access (IDOR) | Exposure or modification of another user's data | Enforce ownership and permission checks on every protected resource operation. Automated cross-account negative tests are required before resource features launch. |
+| Direct public database access | Bulk disclosure or tampering | RLS is enabled on all six core tables and anon/authenticated table privileges are revoked. No client-facing policies are defined. Keep application access behind NestJS until identity mapping and ownership policies are reviewed. |
+| Leaked database/provider secret | Data breach, provider spend or account compromise | Keep secrets server-side in protected deployment settings, use least privilege, redact logs and rotate credentials. The Vercel project has a server-side DATABASE_URL; no secret values are stored in GitHub or this document. |
+| Malicious uploads or prompt injection | Code execution, data exfiltration or unsafe provider actions | Validate size/type, isolate processing, scan content, apply SSRF controls and treat prompts/uploads/provider outputs as untrusted. Detailed upload pipeline remains future work. |
+| AI/media cost abuse | Unexpected spend and service exhaustion | Add server-side quotas, shared rate limits, provider budgets, idempotency and an auditable usage ledger before generation features launch. Not implemented end-to-end yet. |
+| Voice cloning/identification misuse | Impersonation, privacy and biometric harm | Require explicit consent and rights checks, anti-impersonation restrictions, access controls, retention/deletion and abuse reporting. Features are not enabled. |
+| Credit race/double charge | Financial loss and incorrect balances | Use an append-only ledger, transactional reservations/charges/refunds and idempotency keys. Financial subsystem is not implemented yet. |
+| Admin privilege misuse | Unauthorized data access or configuration changes | Require role checks, least privilege, strong admin authentication, audit trails and alerting. Admin feature is not enabled. |
+| Deployment/CI secret exposure | Production compromise | Use minimal workflow permissions, protected deployment environments, reviewed dependencies and no secrets in logs/build artifacts. Vercel production deployment is active; the database URL is stored as a server-side environment secret. |
 
 ## 4. Existing safeguards verified in Phase 1
 
-- NestJS backend has request validation/configuration foundations, rate-limiting foundation, Helmet and safe health/readiness behavior.
-- Server-generated request IDs are returned in the `x-request-id` header.
+- NestJS backend includes request validation, security headers through Helmet, a global rate-limiting guard, auth-route throttling and safe health/readiness behavior.
+- Server-generated request IDs are returned in the `x-request-id` response header.
 - Structured logger tests verify that arbitrary message/error text, unapproved metadata, reserved-field overrides and phone-number path segments are not emitted.
+- The Vercel production deployment is READY. `GET /api/v1/health` returned HTTP 200, and `GET /api/v1/health/ready` returned HTTP 200 with `database: ok`.
 - Supabase RLS is enabled on `User`, `Account`, `Project`, `Character`, `OtpChallenge` and `OtpRequestThrottle`.
-- Direct table privileges for `anon` and `authenticated` have been revoked on all six core tables, and default privileges for future tables/sequences/functions created by `postgres` in `public` have been tightened.
-- Database privilege checks confirm `anon` and `authenticated` have no SELECT/INSERT/UPDATE/DELETE privileges on those tables. No client-facing RLS policies are intentionally defined until the DALMA identity-to-database ownership model is reviewed.
-- GitHub Actions runs backend schema validation, type checking, linting, unit tests and build; CI also enforces zero high/critical and zero production npm advisories. Three moderate advisories remain in the development-only Nest CLI toolchain.
+- Direct table privileges for `anon` and `authenticated` have been revoked on all six core tables. Default privileges for future tables/sequences/functions created by `postgres` in `public` have been tightened.
+- PostgreSQL privilege checks confirmed anon/authenticated have no SELECT/INSERT/UPDATE/DELETE privileges on those tables. No client-facing RLS policies are intentionally defined until DALMA identity-to-database ownership is designed and tested.
+- The Vercel project has a server-side `DATABASE_URL`; its secret value is not stored in GitHub or this document.
+- GitHub Actions runs backend schema validation, type checking, linting, unit tests and build; CI enforces high/critical and production npm audit gates. At the last recorded review, three moderate advisories remained in the development-only Nest CLI toolchain.
 - Dependabot is configured for backend npm, Flutter pub and GitHub Actions dependencies.
-- Flutter CI run 51121721383 passed analysis, widget tests, native platform scaffolding and an Android debug build.
+- Flutter Android/iOS scaffolding and its analysis, widget tests and Android debug build have passed CI.
 
-## 5. Required tests before Phase 1 can be closed
+## 5. Required tests before Phase 1 closure / launch
 
-- OTP unit tests cover expired/missing challenge, wrong-code/provider rejection, resend cooldown and replay; real Termii delivery, provider-side attempt limits and enumeration-resistance tests remain release gates.
+- Verify real Termii delivery, correct/incorrect/expired/replayed codes and provider-side attempt limits in a controlled non-production environment.
+- Add a shared store for distributed per-IP throttling before relying on IP limits across serverless instances.
 - Authenticated user A cannot read, update or delete user B's resources.
-- Anonymous and authenticated Supabase client roles cannot read or mutate core tables; PostgreSQL privilege checks confirmed the explicit revocations. Verify both table privileges and RLS behavior after every access-control migration.
-- Server-only service credentials are absent from Flutter assets, Git history and client logs.
-- Upload validation rejects oversized, mismatched and malicious inputs.
-- AI request quotas, provider timeouts, retries and idempotency prevent duplicate charges.
-- Credit ledger operations remain correct under concurrent requests.
-- Secret redaction and request correlation are verified in structured logs.
-- Backup restore and deletion/retention behavior are tested before production launch.
+- Anonymous and authenticated Supabase client roles cannot read or mutate core tables; repeat privilege and RLS checks after access-control migrations.
+- Server-only credentials are absent from Flutter assets, Git history and client logs.
+- Upload validation rejects oversized, mismatched and malicious inputs before file-processing features launch.
+- AI quotas, provider timeouts, retries and idempotency prevent duplicate jobs and charges before AI generation features launch.
+- Credit ledger operations remain correct under concurrent requests before credits/payments launch.
+- Secret redaction and request correlation remain verified in structured logs.
+- Backup restore, retention and deletion behavior are tested before production launch.
 
 ## 6. Residual risks and exclusions
 
-This is an initial engineering threat model, not a penetration test, formal privacy impact assessment, legal opinion or guarantee of security. OTP provider setup, ownership-aware authorization tests, upload isolation, credit ledger, AI usage controls, admin audit controls, production secrets management, backup/restore and independent security review remain open. No production release should occur until applicable controls are implemented and verified.
+This is an initial engineering threat model, not a penetration test, formal privacy impact assessment, legal opinion or guarantee of security. Prisma migration baseline, live OTP delivery, distributed rate-limit storage, ownership-aware authorization tests, upload isolation, credit ledger, AI usage controls, admin audit controls, backup/restore and independent security review remain open. No production release should occur until applicable controls are implemented and verified.
