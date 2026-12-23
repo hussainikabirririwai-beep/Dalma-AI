@@ -3,8 +3,24 @@ name: Prisma Production Baseline
 on:
   workflow_dispatch:
     inputs:
+      confirm_staging_rehearsal:
+        description: "Confirm the exact baseline procedure completed successfully against a staging clone"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
+      confirm_backup_verified:
+        description: "Confirm a recent restorable production database backup has been verified"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
       confirm_production_baseline:
-        description: "Explicitly confirm that the reviewed production schema matches all committed Prisma migrations"
+        description: "Confirm the production schema was independently reviewed against every committed migration"
         required: true
         type: choice
         options:
@@ -22,8 +38,13 @@ concurrency:
 jobs:
   baseline:
     name: Verify and record the existing production schema
-    if: inputs.confirm_production_baseline == 'yes'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      inputs.confirm_staging_rehearsal == 'yes' &&
+      inputs.confirm_backup_verified == 'yes' &&
+      inputs.confirm_production_baseline == 'yes'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
