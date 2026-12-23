@@ -19,7 +19,7 @@
 - [x] Provision the DALMA Supabase PostgreSQL project in Mumbai and apply the initial core schema.
 - [x] Select Supabase Queues (pgmq) as the initial durable queue. The extension is available but not installed; queue provisioning, worker runtime, scheduling, retries and dead-letter behavior remain a pre-media implementation spike.
 - [x] Link the Vercel backend project to GitHub; configure NestJS, Node.js 22.x and Mumbai function region (bom1).
-- [x] Deploy the backend to Vercel and verify production health and database readiness (both HTTP 200; readiness reports database: ok).
+- [x] Deploy the backend to Vercel and verify production health and database readiness (both HTTP 200; readiness reports database: ok). The Supabase transaction-pooler prepared-statement issue was fixed, covered by unit tests, and verified against production readiness.
 - [ ] Reconcile Supabase migration history with Prisma's missing `_prisma_migrations` baseline. The initial migration timestamps differ between the Supabase ledger and Prisma folder. Complete a migration-engine diff and controlled baseline before any `prisma migrate deploy`. See `docs/MIGRATION_BASELINE.md`.
 
 ## 3. Security and privacy
@@ -49,7 +49,7 @@
 - [x] Commit Flutter Android/iOS scaffolding and verify Flutter analysis, widget tests and Android debug build in CI.
 - [x] Commit `backend/package-lock.json` and use `npm ci` in CI.
 - [x] Review and merge the GitHub Actions checkout/setup-node major-version updates after CI.
-- [ ] Review the remaining Dependabot `class-validator` update only after its lockfile is refreshed and CI passes.
+- [x] Review the Dependabot `class-validator` update after its lockfile was refreshed; copied the reviewed package and lockfile changes directly to `main` and verified Backend CI passed on the resulting commit.
 
 ## 5. Production operations
 
