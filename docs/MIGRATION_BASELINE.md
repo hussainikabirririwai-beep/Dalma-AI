@@ -59,3 +59,22 @@ Before the first Prisma-managed deployment migration:
 - Confirm the RLS and grants migrations exactly match the hosted database.
 - Decide who owns production migration execution and how its credentials are supplied securely.
 - Add a staging database rehearsal for baseline reconciliation and rollback before production deployment.
+
+## Guarded GitHub Actions baseline runner
+
+The repository now includes `.github/workflows/prisma-production-baseline.yml`. It is manual-only and refuses to proceed unless the operator explicitly selects `yes`. Before writing Prisma migration metadata, it:
+
+1. Requires the GitHub Actions secret `DALMA_MIGRATION_DATABASE_URL`.
+2. Rejects the Supabase transaction-pooler hostname.
+3. Runs Prisma's schema diff and requires no schema changes.
+4. Verifies RLS is enabled on all six core tables and that `anon` and `authenticated` have no direct SELECT/INSERT/UPDATE/DELETE privileges.
+5. Uses `prisma migrate resolve --applied` for the five committed migrations. It does not execute migration SQL.
+
+### Operator prerequisites
+
+- Complete the required staging rehearsal and production approval first.
+- Add `DALMA_MIGRATION_DATABASE_URL` as a protected GitHub Actions secret. Use a migration-compatible direct/session connection; never use the transaction pooler URL.
+- Run **Actions → Prisma Production Baseline → Run workflow** from `main`, and select `yes` only after reviewing the target project and approval.
+- Confirm the run ends successfully and `prisma migrate status` reports the expected baseline.
+
+The workflow is deliberately not run automatically and does not create, alter or drop application tables. It records migration history only after the live schema and access checks pass. If any check fails, the workflow stops before marking migrations as applied.
