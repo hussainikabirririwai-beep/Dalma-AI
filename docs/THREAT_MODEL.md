@@ -40,6 +40,7 @@
 ## 4. Existing safeguards verified in Phase 1
 
 - NestJS backend includes request validation, security headers through Helmet, a global rate-limiting guard, auth-route throttling and safe health/readiness behavior.
+- The daily OTP cleanup endpoint requires a production-only 32+ character bearer secret and compares it using a constant-time check; an unauthenticated production request was verified to return HTTP 401. Cleanup retains a 24-hour grace period after OTP expiry/consumption and after the last resend-throttle activity.
 - Server-generated request IDs are returned in the `x-request-id` response header.
 - Structured logger tests verify that arbitrary message/error text, unapproved metadata, reserved-field overrides and phone-number path segments are not emitted.
 - The Vercel production deployment is READY. `GET /api/v1/health` returned HTTP 200, and `GET /api/v1/health/ready` returned HTTP 200 with `database: ok`.
