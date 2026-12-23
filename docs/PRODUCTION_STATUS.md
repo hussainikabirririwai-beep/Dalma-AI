@@ -68,3 +68,12 @@ The Termii credentials are not configured, so real phone delivery has not been v
 ## Safety note
 
 This document intentionally contains no passwords, API keys, tokens or full connection strings. A green health check proves the API can reach PostgreSQL; it does not prove migration history, OTP delivery, distributed rate limiting, backups, authorization coverage or launch readiness are complete.
+
+## Follow-up verification — 2026-12-23 18:45 UTC
+
+- The latest inspected Vercel production deployment was built from `main` commit `90bcc823218dc8f677d69d17a513565ade496df0` and reported `READY`.
+- A fresh request to the canonical production `/api/v1/health` endpoint returned HTTP 200.
+- A fresh request to the canonical production `/api/v1/health/ready` endpoint returned HTTP 200 with `database: ok`.
+- Supabase project `DALMA` remained `ACTIVE_HEALTHY`; security, performance and health checks completed with no warning-or-higher findings.
+- The six core public tables were present with RLS enabled. The current table listing reported zero rows in each table; this is a point-in-time observation, not a backup or restore test.
+- The encrypted manual backup workflow exists at `.github/workflows/database-backup.yml`. No workflow run was found for the current `main` commit, so no database dump, encrypted artifact, checksum verification or restore rehearsal is claimed. Production backup/restore remains an open gate.
