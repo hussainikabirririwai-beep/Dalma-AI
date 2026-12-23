@@ -44,12 +44,12 @@ Use this file to record decisions that affect architecture, security, cost or lo
 **Reason:** Deny direct anon/authenticated table access by default while NestJS remains the trusted data-access boundary.  
 **Consequences:** Never ship Supabase database credentials or service-role keys in Flutter. Any future direct client access requires explicit least-privilege policies and cross-account isolation tests.
 
-## D-007 — Vercel Git integration
+## D-007 — Vercel backend deployment
 
-**Status:** Blocked — GitHub Login Connection required  
-**Decision:** Target a Vercel project rooted at backend/ only after the repository can be linked and the NestJS runtime adapter/build configuration has been validated. No deployment is authorized by this decision.  
-**Reason:** DALMA is a Flutter mobile client plus a NestJS API; the mobile client is not the Vercel deployment target.  
-**Consequences:** The current Vercel account connection could not link the repository because Vercel reports that a GitHub Login Connection must first be added. Do not create a production deployment or place database credentials in deployment settings until this is resolved and the backend runtime has been tested.
+**Status:** Accepted  
+**Decision:** Host the NestJS backend in the Vercel project `dalma-backend`, rooted at `backend/`, using Node.js 22.x and the Mumbai function region (`bom1`). Keep Flutter as the Android/iOS client; it is not deployed as the backend project.  
+**Reason:** Vercel is linked to the DALMA GitHub repository and supports the NestJS backend deployment target.  
+**Consequences:** The production deployment and database readiness endpoint have been verified. Keep provider and database credentials server-side. Production CORS origins must be exact if a browser-based Flutter web/admin client is introduced; native Flutter mobile requests do not depend on browser CORS.
 
 ## Open decisions
 
