@@ -93,5 +93,11 @@ export function validateEnvironment(
   }
   config.TERMII_CHANNEL = termiiChannel;
 
+  const cronSecret = String(config.CRON_SECRET ?? '').trim();
+  if (cronSecret && cronSecret.length < 32) {
+    throw new Error('CRON_SECRET must contain at least 32 characters when configured');
+  }
+  config.CRON_SECRET = cronSecret;
+
   return config;
 }
