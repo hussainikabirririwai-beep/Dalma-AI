@@ -5,12 +5,12 @@
 
 ## Latest production smoke check — 2026-12-23
 
-- Latest `main` deployment `dpl_BJrCho3fyV98odvVre1kVNS9Az4W` is `READY` and is aliased to `dalma-backend.vercel.app`.
+- Latest `main` deployment `dpl_8JzYM21q5VznsNsDVoQBVCWsjLSH` is `READY`, built from commit `b07379d95cd99b959f1daa0664a52537652ddeb9`, and is aliased to `dalma-backend.vercel.app`.
 - `GET /api/v1/health`: HTTP 200.
 - `GET /api/v1/health/ready`: HTTP 200; database check `ok`.
 - Unauthenticated `GET /api/v1/maintenance/cleanup`: HTTP 401 `MAINTENANCE_UNAUTHORIZED`, confirming the cleanup endpoint remains protected. No cleanup operation was triggered.
 - Supabase project status is `ACTIVE_HEALTHY`; current Supabase security, performance and health checks report no warning-or-higher findings.
-- No Vercel production runtime error/fatal logs were returned for the checked 50-minute window. This is a bounded observation, not a guarantee of error-free operation.
+- No Vercel production runtime error/fatal logs were returned for the checked 30-minute window ending 2026-12-23 18:46 UTC. The Vercel Hobby plan retains only one hour of runtime logs; this is a bounded observation, not a guarantee of error-free operation.
 
 ## GitHub
 
@@ -77,3 +77,11 @@ This document intentionally contains no passwords, API keys, tokens or full conn
 - Supabase project `DALMA` remained `ACTIVE_HEALTHY`; security, performance and health checks completed with no warning-or-higher findings.
 - The six core public tables were present with RLS enabled. The current table listing reported zero rows in each table; this is a point-in-time observation, not a backup or restore test.
 - The encrypted manual backup workflow exists at `.github/workflows/database-backup.yml`. No workflow run was found for the current `main` commit, so no database dump, encrypted artifact, checksum verification or restore rehearsal is claimed. Production backup/restore remains an open gate.
+
+
+## Follow-up verification — 2026-12-23 18:46 UTC
+
+- Re-read the production deployment by its canonical domain. Vercel reports deployment `dpl_8JzYM21q5VznsNsDVoQBVCWsjLSH` as `READY`, target `production`, source branch `main`, and source commit `b07379d95cd99b959f1daa0664a52537652ddeb9`.
+- The production deployment aliases include `dalma-backend.vercel.app`; region remains `bom1` (Mumbai).
+- A production runtime-log query for `error` and `fatal` levels over the latest 30 minutes returned no matching logs. The previous two-hour query was rejected because Hobby runtime-log retention is limited to one hour; no conclusion is drawn about older logs.
+- The latest `main` commit is documentation-only. No Backend CI run was returned for that commit; the last verified Backend CI success remains run `51402337590` on commit `7d9b5040f37ceeff3ee21fac8263a2da55c3f0fd`.
