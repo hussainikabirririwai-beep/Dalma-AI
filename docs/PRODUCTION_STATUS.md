@@ -27,7 +27,8 @@
 - The transaction-pooler fix deployment `dpl_GFGh8sndEy9tN6BVvKhahpaJjNLs` and the follow-up tested deployment both reached `READY`.
 - Supabase logs identified PostgreSQL `42P05` (duplicate prepared statement) on the transaction pooler. The backend now automatically adds Prisma's `pgbouncer=true` and `connection_limit=1` when `DATABASE_URL` uses port `6543`; no database password was read or changed for this fix.
 - Post-fix verification: production readiness returned HTTP 200 with `database: ok`, and no new `42P05` events were found in the checked Supabase log window.
-- Backend CI run `51401238443` passed on commit `40401eeb32f5c12dfcd4a50f19c331b3321fcf20`, including typecheck, lint, unit tests and build.
+- Backend CI run `51402337590` passed on commit `7d9b5040f37ceeff3ee21fac8263a2da55c3f0fd`, including typecheck, lint, unit tests and build.
+- A daily Vercel Cron at 03:00 UTC now calls the protected `/api/v1/maintenance/cleanup` endpoint. A production-only sensitive `CRON_SECRET` is configured in Vercel. The endpoint deletes OTP challenges expired or consumed for at least 24 hours and OTP resend throttle rows inactive for at least 24 hours. Production unauthenticated request was verified to return HTTP 401; no cleanup was executed during this verification.
 - A server-side `DATABASE_URL` is configured. Secret values are intentionally not recorded here.
 
 The Termii credentials are not configured, so real phone delivery has not been verified. The current NestJS throttler uses its process-local default storage; per-IP throttling is therefore not globally coordinated across serverless instances. The per-phone 60-second resend reservation is database-backed and atomic. A shared rate-limit store is a remaining security gate. Exact browser CORS origins should be set only if a Flutter web/admin client is introduced; native Android/iOS clients are not subject to browser CORS enforcement.
