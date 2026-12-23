@@ -35,7 +35,7 @@
 - [x] Revoke anon/authenticated table privileges on all six core tables and tighten postgres-role default privileges for future public tables, sequences and functions.
 - [ ] Complete independent threat-model/security review and required negative authorization tests.
 - [ ] Approve data retention periods, export/deletion behavior and legal wording with the product owner and privacy counsel.
-- [ ] Implement and test scheduled cleanup for expired OTP challenge and stale OTP throttle records.
+- [x] Implement daily protected cleanup for OTP challenges expired/consumed for at least 24 hours and OTP resend throttle rows inactive for at least 24 hours. Unit tests and production authorization check pass; the first authenticated scheduled execution remains to be observed.
 - [ ] Establish a shared/distributed rate-limit store before relying on per-IP limits across multiple serverless instances; current NestJS throttler configuration is process-local.
 - [ ] Design and test ownership-aware RLS policies before allowing any Supabase client-side table access. The current deliberate policy is NestJS-only database access.
 
