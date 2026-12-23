@@ -5,11 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../../core/theme/theme_controller.dart';
 import '../../core/branding/dalma_mark.dart';
-
-const _apiBaseUrl = String.fromEnvironment(
-  'DALMA_API_BASE_URL',
-  defaultValue: 'http://10.0.2.2:3000/api/v1',
-);
+import '../../core/network/api_config.dart';
 
 class AuthLandingPage extends StatelessWidget {
   const AuthLandingPage({required this.themeController, super.key});
@@ -147,7 +143,7 @@ class _PhoneAuthPageState extends State<PhoneAuthPage> {
     try {
       final response = await http
           .post(
-            Uri.parse('$_apiBaseUrl/auth/otp/request'),
+            Uri.parse('$dalmaApiBaseUrl/auth/otp/request'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({'phoneNumber': _phoneController.text.trim()}),
           )
@@ -189,7 +185,7 @@ class _PhoneAuthPageState extends State<PhoneAuthPage> {
     try {
       final response = await http
           .post(
-            Uri.parse('$_apiBaseUrl/auth/otp/verify'),
+            Uri.parse('$dalmaApiBaseUrl/auth/otp/verify'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
               'phoneNumber': _phoneController.text.trim(),
