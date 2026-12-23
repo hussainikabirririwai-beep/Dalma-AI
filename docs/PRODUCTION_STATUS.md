@@ -9,7 +9,7 @@
 - Default branch: `main`
 - Backend hardening commit: `24c061db0e1cf582a5ed84fcecc66f34bd11a460`
 - Backend CI for the hardened runtime commit passed.
-- The backend build runs Prisma Client generation followed by the NestJS build. It does not run production database migrations.
+- Backend build runs Prisma Client generation followed by the NestJS build; it does not run production database migrations.
 
 ## Vercel
 
@@ -22,8 +22,9 @@
 - Latest inspected production deployment: `dpl_9BkBeeyWkEv3HmFCMP9dZmFZM8Xv` — `READY`
 - Production health: `GET /api/v1/health` returned HTTP 200.
 - Production readiness: `GET /api/v1/health/ready` returned HTTP 200 with `database: ok`.
+- A server-side `DATABASE_URL` is configured. Secret values are intentionally not recorded here.
 
-The Vercel project has a server-side `DATABASE_URL` configured. Secret values are intentionally not recorded here. Termii credentials are not yet configured, so real phone delivery has not been verified. Exact browser CORS origins should be set only when the web/admin origin is known; native Flutter Android/iOS clients are not subject to browser CORS enforcement.
+The Termii credentials are not configured, so real phone delivery has not been verified. The current NestJS throttler uses its process-local default storage; per-IP throttling is therefore not globally coordinated across serverless instances. The per-phone 60-second resend reservation is database-backed and atomic. A shared rate-limit store is a remaining security gate. Exact browser CORS origins should be set only if a Flutter web/admin client is introduced; native Android/iOS clients are not subject to browser CORS enforcement.
 
 ## Supabase
 
@@ -40,11 +41,12 @@ The Vercel project has a server-side `DATABASE_URL` configured. Secret values ar
 
 1. **Prisma baseline:** Supabase migration history exists, but `public._prisma_migrations` does not. The initial migration version in Supabase's ledger differs from the Prisma folder timestamp. Complete a Prisma migration-engine diff and a controlled `migrate resolve --applied` baseline using a migration-compatible direct/session connection. Do not run `prisma migrate deploy` before this is done.
 2. **OTP live test:** configure Termii credentials in Vercel's secret settings and verify delivery, correct/incorrect code, expiry and replay behavior in a non-production test.
-3. **Security review:** complete negative authorization tests and an independent threat-model review before launch.
-4. **Data lifecycle:** obtain approval for retention periods, export/deletion behavior and legal wording.
-5. **Operations:** establish backup retention, restore rehearsal, error monitoring and incident-response procedures.
-6. **Browser CORS:** configure exact production origins only if a Flutter web/admin client is deployed.
+3. **Distributed throttling:** configure a shared store for consistent per-IP limits across serverless instances.
+4. **Security review:** complete negative authorization tests and an independent threat-model review before launch.
+5. **Data lifecycle:** obtain approval for retention periods, export/deletion behavior and legal wording.
+6. **Operations:** establish backup retention, restore rehearsal, error monitoring and incident-response procedures.
+7. **Browser CORS:** configure exact production origins only if a Flutter web/admin client is deployed.
 
 ## Safety note
 
-This status document intentionally contains no passwords, API keys, tokens or full connection strings. A green health check proves the API can reach PostgreSQL; it does not prove that migration history, OTP delivery, backups, authorization coverage or launch readiness are complete.
+This document intentionally contains no passwords, API keys, tokens or full connection strings. A green health check proves the API can reach PostgreSQL; it does not prove migration history, OTP delivery, distributed rate limiting, backups, authorization coverage or launch readiness are complete.
