@@ -49,12 +49,15 @@ jobs:
             echo "::error::Configure DALMA_MIGRATION_DATABASE_URL as a protected GitHub Actions secret."
             exit 1
           fi
-          case "${DATABASE_URL}" in
-            *pooler.supabase.com*)
-              echo "::error::Use a migration-compatible direct/session connection, not the transaction pooler."
-              exit 1
-              ;;
-          esac
+          node <<'NODE'
+          const url = new URL(process.env.DATABASE_URL);
+          const transactionPooler =
+            url.port === '6543' || url.searchParams.get('pgbouncer') === 'true';
+          if (transactionPooler) {
+            console.error('::error::The Supabase transaction pooler (port 6543 / pgbouncer=true) is not supported for Prisma migrations. Use the direct connection or Session Pooler on port 5432.');
+            process.exit(1);
+          }
+          NODE
 
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
