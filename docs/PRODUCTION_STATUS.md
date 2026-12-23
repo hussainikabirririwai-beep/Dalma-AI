@@ -24,7 +24,7 @@
 - Latest inspected production deployment: `dpl_9BkBeeyWkEv3HmFCMP9dZmFZM8Xv` — `READY`
 - Production health: `GET /api/v1/health` returned HTTP 200.
 - Production readiness: `GET /api/v1/health/ready` returned HTTP 200 with `database: ok` after the transaction-pooler fix.
-- Deployment `dpl_GFGh8sndEy9tN6BVvKhahpaJjNLs` (commit `6cd0995175843de0588735354ff416e5437f4ad4`) reached `READY`.
+- The transaction-pooler fix deployment `dpl_GFGh8sndEy9tN6BVvKhahpaJjNLs` and the follow-up tested deployment both reached `READY`.
 - Supabase logs identified PostgreSQL `42P05` (duplicate prepared statement) on the transaction pooler. The backend now automatically adds Prisma's `pgbouncer=true` and `connection_limit=1` when `DATABASE_URL` uses port `6543`; no database password was read or changed for this fix.
 - Post-fix verification: production readiness returned HTTP 200 with `database: ok`, and no new `42P05` events were found in the checked Supabase log window.
 - Backend CI run `51401238443` passed on commit `40401eeb32f5c12dfcd4a50f19c331b3321fcf20`, including typecheck, lint, unit tests and build.
