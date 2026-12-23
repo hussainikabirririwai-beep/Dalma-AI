@@ -8,6 +8,7 @@ import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
 import { StructuredLogger } from './common/logging/structured-logger';
+import { MaintenanceModule } from './maintenance/maintenance.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { StructuredLogger } from './common/logging/structured-logger';
     DatabaseModule,
     AuthModule,
     HealthModule,
+    MaintenanceModule,
   ],
   providers: [
     StructuredLogger,
