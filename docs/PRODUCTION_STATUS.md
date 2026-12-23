@@ -85,3 +85,13 @@ This document intentionally contains no passwords, API keys, tokens or full conn
 - The production deployment aliases include `dalma-backend.vercel.app`; region remains `bom1` (Mumbai).
 - A production runtime-log query for `error` and `fatal` levels over the latest 30 minutes returned no matching logs. The previous two-hour query was rejected because Hobby runtime-log retention is limited to one hour; no conclusion is drawn about older logs.
 - The latest `main` commit is documentation-only. No Backend CI run was returned for that commit; the last verified Backend CI success remains run `51402337590` on commit `7d9b5040f37ceeff3ee21fac8263a2da55c3f0fd`.
+
+
+## Follow-up verification — 2026-12-23 18:52 UTC
+
+- Direct-to-main security commit 93756af6155de348f7bad3b9a1b268c43fab5f21 adds Cache-Control: no-store to both OTP request and verification responses, with controller metadata tests.
+- Backend CI run 51411327718 passed on that exact commit. The run completed dependency audits, Prisma schema validation and generation, TypeScript typecheck, lint, unit tests and NestJS build.
+- Vercel production deployment dpl_B4cmPD9SToffWDKJnCmLtc8T33gv, built from the same main commit, reached READY and is aliased to dalma-backend.vercel.app.
+- Fresh canonical production checks: GET /api/v1/health returned HTTP 200; GET /api/v1/health/ready returned HTTP 200 with database: ok.
+- No production runtime error/fatal logs were returned for the checked 15-minute window ending 2026-12-23 18:51 UTC. This is a bounded observation only.
+- The OTP POST endpoints were not invoked during this smoke check, to avoid sending a real SMS or attempting account verification. Their no-store response metadata is covered by the passing automated tests.
