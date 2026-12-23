@@ -10,6 +10,8 @@
 - Backend hardening commit: `24c061db0e1cf582a5ed84fcecc66f34bd11a460`
 - Backend CI for the hardened runtime commit passed.
 - Backend build runs Prisma Client generation followed by the NestJS build; it does not run production database migrations.
+- Dependency update commit `cf4fbb7c7874d7bd5470fc189cd84471b0c09c99` upgraded `class-validator` to `0.15.1`; Backend CI run `51400202250` passed on that exact `main` commit.
+- The manual Prisma baseline workflow is guarded by explicit staging-rehearsal, verified-backup and production-schema-review confirmations, and runs only from `main`. Its history-recording step checks existing Prisma records before resolving missing entries, so a safely completed partial attempt can be resumed. The workflow has not been run against production.
 
 ## Vercel
 
