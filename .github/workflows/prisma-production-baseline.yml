@@ -86,6 +86,9 @@ jobs:
       - name: Validate Prisma schema
         run: npx prisma validate
 
+      - name: Generate Prisma Client for migration-history inspection
+        run: npx prisma generate
+
       - name: Require an exact Prisma schema match before recording history
         run: npx prisma migrate diff --from-url "${DATABASE_URL}" --to-schema-datamodel prisma/schema.prisma --exit-code
 
@@ -134,11 +137,69 @@ jobs:
 
       - name: Record already-applied Prisma migrations without executing their SQL
         run: |
-          npx prisma migrate resolve --applied 20261222150000_dalma_initial_core_schema
-          npx prisma migrate resolve --applied 20261222163702_enable_rls_on_core_tables
-          npx prisma migrate resolve --applied 20261222172529_revoke_public_client_access_core_tables
-          npx prisma migrate resolve --applied 20261222172813_create_otp_request_throttle
-          npx prisma migrate resolve --applied 20261222173242_align_otp_throttle_timestamp_precision
+          node <<'NODE'
+          const { execFileSync } = require('node:child_process');
+          const { PrismaClient } = require('@prisma/client');
+
+          const migrations = [
+            '20261222150000_dalma_initial_core_schema',
+            '20261222163702_enable_rls_on_core_tables',
+            '20261222172529_revoke_public_client_access_core_tables',
+            '20261222172813_create_otp_request_throttle',
+            '20261222173242_align_otp_throttle_timestamp_precision',
+          ];
+
+          async function main() {
+            const prisma = new PrismaClient();
+            try {
+              for (const migration of migrations) {
+                const [table] = await prisma.$queryRaw`SELECT to_regclass('public._prisma_migrations') AS name`;
+                let existing = [];
+                if (table.name) {
+                  existing = await prisma.$queryRaw`
+                    SELECT migration_name, finished_at, rolled_back_at
+                    FROM public."_prisma_migrations"
+                    WHERE migration_name = ${migration}
+                  `;
+                }
+
+                if (existing.length > 0) {
+                  const record = existing[0];
+                  if (!record.finished_at || record.rolled_back_at) {
+                    throw new Error(`Migration ${migration} has an incomplete or rolled-back history record; manual review is required.`);
+                  }
+                  console.log(`Already recorded as applied: ${migration}`);
+                  continue;
+                }
+
+                console.log(`Recording existing schema migration: ${migration}`);
+                execFileSync('npx', ['prisma', 'migrate', 'resolve', '--applied', migration], {
+                  stdio: 'inherit',
+                });
+
+                const verified = await prisma.$queryRaw`
+                  SELECT migration_name, finished_at, rolled_back_at
+                  FROM public."_prisma_migrations"
+                  WHERE migration_name = ${migration}
+                `;
+                if (
+                  verified.length !== 1 ||
+                  !verified[0].finished_at ||
+                  verified[0].rolled_back_at
+                ) {
+                  throw new Error(`Prisma did not record ${migration} as successfully applied.`);
+                }
+              }
+            } finally {
+              await prisma.$disconnect();
+            }
+          }
+
+          main().catch((error) => {
+            console.error(error);
+            process.exitCode = 1;
+          });
+          NODE
 
       - name: Verify Prisma migration history
         run: npx prisma migrate status
