@@ -62,19 +62,19 @@ Before the first Prisma-managed deployment migration:
 
 ## Guarded GitHub Actions baseline runner
 
-The repository now includes `.github/workflows/prisma-production-baseline.yml`. It is manual-only and refuses to proceed unless the operator explicitly selects `yes`. Before writing Prisma migration metadata, it:
+The repository now includes `.github/workflows/prisma-production-baseline.yml`. It is manual-only and runs only from `main`. It requires three explicit operator confirmations: staging rehearsal completed, a recent restorable backup verified, and the production schema independently reviewed. These are operator attestations; GitHub Actions does not independently inspect a staging environment or prove that a backup can be restored. Before writing Prisma migration metadata, it:
 
 1. Requires the GitHub Actions secret `DALMA_MIGRATION_DATABASE_URL`.
 2. Rejects the Supabase transaction pooler (port 6543 or `pgbouncer=true`) while allowing a migration-compatible direct connection or Session Pooler on port 5432.
 3. Runs Prisma's schema diff and requires no schema changes.
 4. Verifies RLS is enabled on all six core tables and that `anon` and `authenticated` have no direct SELECT/INSERT/UPDATE/DELETE privileges.
-5. Uses `prisma migrate resolve --applied` for the five committed migrations. It does not execute migration SQL.
+5. Generates the Prisma Client, then checks the existing `_prisma_migrations` records before using `prisma migrate resolve --applied` for each of the five committed migrations. It does not execute migration SQL. Existing successful records are skipped; incomplete or rolled-back records stop the workflow. A partial run can be safely resumed after investigation.
 
 ### Operator prerequisites
 
-- Complete the required staging rehearsal and production approval first.
+- Complete the required staging rehearsal and production approval first. The workflow inputs are explicit operator attestations, not automated evidence of rehearsal or backup restoration.
 - Add `DALMA_MIGRATION_DATABASE_URL` as a protected GitHub Actions secret. Use a migration-compatible direct/session connection; never use the transaction pooler URL.
 - Run **Actions → Prisma Production Baseline → Run workflow** from `main`, and select `yes` only after reviewing the target project and approval.
 - Confirm the run ends successfully and `prisma migrate status` reports the expected baseline.
 
-The workflow is deliberately not run automatically and does not create, alter or drop application tables. It records migration history only after the live schema and access checks pass. If any check fails, the workflow stops before marking migrations as applied.
+The workflow is deliberately not run automatically and does not execute migration SQL or create, alter or drop application tables. The preflight schema and access checks run before any migration-history write. If a later `migrate resolve` operation fails, earlier successful history records may already exist; the workflow checks for those records on a retry and skips them. Investigate any incomplete or rolled-back record rather than attempting an automatic repair.
