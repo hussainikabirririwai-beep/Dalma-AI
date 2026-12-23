@@ -95,3 +95,11 @@ This document intentionally contains no passwords, API keys, tokens or full conn
 - Fresh canonical production checks: GET /api/v1/health returned HTTP 200; GET /api/v1/health/ready returned HTTP 200 with database: ok.
 - No production runtime error/fatal logs were returned for the checked 15-minute window ending 2026-12-23 18:51 UTC. This is a bounded observation only.
 - The OTP POST endpoints were not invoked during this smoke check, to avoid sending a real SMS or attempting account verification. Their no-store response metadata is covered by the passing automated tests.
+
+
+## Follow-up verification — 2026-12-23 19:06 UTC
+
+- Main commit `b37b37b39f6d1bdbd5955f80b12fd6f9c5b53a87` adds a scheduled GitHub Actions production smoke check every six hours.
+- Production smoke run `51414448421` completed successfully. Both the liveness endpoint and database readiness endpoint passed; readiness reported database `ok`.
+- Flutter client commit `f5bde67911228cdaaf4d6a12c078b9502f956229` sets the production API URL as the installed-app default, retains a build-time override for local development, adds Android Internet permission, and includes an API URL regression test.
+- Flutter CI run `51414117730`: dependency installation, static analysis, widget tests and native-platform scaffold check passed; Android debug build remained in progress at this verification point.

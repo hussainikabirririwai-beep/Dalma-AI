@@ -84,3 +84,13 @@ The Supabase migration ledger exists, but `public._prisma_migrations` does not. 
 The OTP provider implementation and mocked contract tests exist, but live Termii delivery has not been verified because credentials and an approved Sender ID are not configured. Per-IP NestJS throttling currently uses the process-local default store; the per-phone resend reservation is database-backed and atomic across instances. A shared store is still required for globally consistent per-IP limits in a multi-instance/serverless deployment.
 
 See `docs/PRODUCTION_STATUS.md`, `docs/SECURITY_BASELINE.md`, `docs/THREAT_MODEL.md`, `docs/DATA_LIFECYCLE_POLICY.md` and `docs/MIGRATION_BASELINE.md` for current evidence and remaining gates.
+
+
+## Latest Phase 1 verification — 2026-12-23
+
+- The Flutter client now defaults to the canonical production API base URL and supports a `DALMA_API_BASE_URL` build-time override for local development.
+- Android's main manifest now explicitly declares Internet permission so release builds can reach the HTTPS API.
+- Added a regression test for the default production API URL.
+- Removed the unused platform-bootstrap workflow that created a separate automation branch; Android and iOS native scaffold directories are already committed on `main`.
+- Added a scheduled GitHub Actions production smoke check every six hours for API liveness and database readiness. Initial run `51414448421` passed both checks.
+- Flutter CI run `51414117730` is validating the client change. Static analysis and widget tests passed; Android debug build was still running at the time of this note.
