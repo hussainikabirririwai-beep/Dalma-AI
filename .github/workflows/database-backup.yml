@@ -84,7 +84,7 @@ jobs:
           rm -f /tmp/dalma-backup/dalma-production.dump /tmp/dalma-backup/archive-contents.txt
 
       - name: Upload encrypted backup artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: dalma-production-backup-${{ github.run_id }}
           path: |
